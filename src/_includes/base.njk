@@ -17,7 +17,7 @@
 <link rel="alternate" href="/feed.xml" type="application/atom+xml" title="{{ site.title }}">
 <link rel="preload" href="/assets/fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v={{ assets.version }}">
 {%- if content and 'class="katex' in content %}
 <link rel="stylesheet" href="/assets/katex/katex.min.css">
 {%- endif %}
@@ -28,9 +28,10 @@
     document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day');
   })();
 </script>
-<script type="module" src="/assets/js/theme.js"></script>
+<script type="importmap">{{ assets.importMap | safe }}</script>
+<script type="module" src="/assets/js/theme.js?v={{ assets.version }}"></script>
 {%- for s in scripts %}
-<script type="module" src="/assets/js/{{ s }}"></script>
+<script type="module" src="/assets/js/{{ s }}?v={{ assets.version }}"></script>
 {%- endfor %}
 </head>
 <body>
