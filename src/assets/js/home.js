@@ -46,10 +46,11 @@ function river(g, W) {
     g.lineWidth = width;
     g.lineJoin = 'round';
     const points = [];
-    for (let t = 0; t <= 1.001; t += 0.01) {
+    // Runs past both sides of the map, so neither cut end ever shows.
+    for (let t = -0.08; t <= 1.06; t += 0.01) {
       const wiggle =
         Math.sin(t * 21 * bend) * 0.17 + Math.sin(t * 47 * bend + 1) * 0.11 + Math.sin(t * 83 * bend) * 0.04;
-      points.push([W * (0.02 + t), c * (1.75 - t * 1.6 + wiggle)]);
+      points.push([W * (0.02 + t), c * (1.68 - t * 1.52 + wiggle)]);
     }
     path(g, points);
     g.stroke();

@@ -52,7 +52,7 @@ npm run build   # exactly what gets deployed, in _site/
 
 1. In the repository, open Settings, then Pages. Under "Build and deployment", set Source to **GitHub Actions**.
 2. On the same page, set Custom domain to `axeldurham.com`.
-3. At the domain's DNS provider, replace the `A` records for `@` with the four below, and replace the `www` record with a `CNAME` to `axel-durham.github.io`. Leave the records for `blackjack`, `poker` and `points` alone.
+3. At the domain's DNS provider, replace the `A` records for `@` with the four below, delete any `AAAA` record for `@`, and replace the `www` record with a `CNAME` to `axel-durham.github.io`. Leave the records for `blackjack`, `poker` and `points` alone.
 
    ```
    185.199.108.153
