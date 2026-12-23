@@ -98,7 +98,12 @@ h1 { font-size: clamp(36px, 5vw, 62px); line-height: 1.02; font-weight: 800; fon
 .replant { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; font-size: 16px; }
 .btn { min-height: 44px; padding: 0 20px; font: inherit; font-size: 18px; font-weight: 700; color: var(--btn-ink); background: var(--btn); border: 0; cursor: pointer; }
 .btn:hover { background: var(--stage); }
-@media (max-width: 900px) {
+/* One more row, so the taller, narrower text stays below the river. */
+@media (max-width: 1400px) {
+  .hero { --rows: 6; }
+  .intro { min-height: calc(100% * 4 / 6); }
+}
+@media (max-width: 999px) {
   .hero { --cols: 6; --rows: 6; }
   .mark-1 { --col: 1; --row: 1; }
   .mark-2 { --col: 3; --row: 0; }
