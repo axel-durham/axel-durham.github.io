@@ -15,7 +15,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="alternate" href="/feed.xml" type="application/atom+xml" title="{{ site.title }}">
-<link rel="preload" href="/assets/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 {%- if content and 'class="katex' in content %}
 <link rel="stylesheet" href="/assets/katex/katex.min.css">
@@ -35,7 +36,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
-  <a class="name" href="/">{{ site.author }}</a>
+  {% if page.url != '/' %}<a class="name" href="/">{{ site.author }}</a>{% endif %}
   <nav aria-label="Main">
     <a href="/notes/">Notes</a>
     <a href="{{ site.github }}">GitHub</a>

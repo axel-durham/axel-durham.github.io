@@ -27,7 +27,9 @@ export default function (config) {
   config.addPassthroughCopy('src/assets');
   config.addPassthroughCopy('src/notes/**/*.{png,jpg,jpeg,gif,webp,svg,mp4}');
   config.addPassthroughCopy({
-    'node_modules/@fontsource-variable/archivo/files/archivo-latin-standard-*.woff2': 'assets/fonts',
+    'node_modules/@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2':
+      'assets/fonts/cormorant-garamond-latin-wght-normal.woff2',
+    'node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-*.woff2': 'assets/fonts',
     'node_modules/katex/dist/katex.min.css': 'assets/katex/katex.min.css',
     'node_modules/katex/dist/fonts/*.woff2': 'assets/katex/fonts',
   });

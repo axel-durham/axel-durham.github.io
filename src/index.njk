@@ -4,15 +4,17 @@ scripts: [home.js, discs.js]
 ---
 {% from 'macros.njk' import disc, row, key %}
 {% set notes = collections.notes %}
-<section class="hero">
+<section class="top">
+  <div class="hero">
   <canvas class="map" role="img" aria-label="West Texas from the air: round irrigated fields, wind turbines, cotton bales, and a river"></canvas>
   {% for note in notes %}{% if loop.index <= 3 %}
   <a class="mark mark-{{ loop.index }}" href="{{ note.url }}" data-field="{{ note.page | field(note.data.field) }}" data-stage="{{ note.data.stage }}"><span>{{ note.data.short or note.data.title }}</span></a>
   {% endif %}{% endfor %}
+  </div>
   <div class="intro">
-    <h1>{{ site.title }}</h1>
-    <p>Mostly about AI. I have a soft spot for models that look at pictures and talk about them. Some notes are finished. Most aren’t.</p>
-    <p>The view is West Texas from a window seat, more or less.</p>
+    <h1>{{ site.author }}</h1>
+    <p>I am a machine learning engineer in San Francisco. My research interests are in multimodal models, and in particular whether the reasoning a vision language model writes down reflects what it sees. I work on satellite imagery at Planet Labs, and hold an M.S. in computer science and a B.S. in mechanical engineering from the University of Texas at Austin.</p>
+    <p>These are my working notes. The view is West Texas from a window seat.</p>
     <div class="replant" hidden>
       <button type="button" class="btn">Replant everything</button>
       <span>Or click one field at a time. Towns are rare.</span>
