@@ -1,0 +1,46 @@
+---
+layout: base.njk
+scripts: [home.js, discs.js]
+---
+{% from 'macros.njk' import disc, row, key %}
+{% set notes = collections.notes %}
+<section class="hero">
+  <canvas class="map" role="img" aria-label="West Texas from the air: round irrigated fields, wind turbines, cotton bales, and a river"></canvas>
+  {% for note in notes %}{% if loop.index <= 3 %}
+  <a class="mark mark-{{ loop.index }}" href="{{ note.url }}" data-field="{{ note.page | field(note.data.field) }}" data-stage="{{ note.data.stage }}"><span>{{ note.data.short or note.data.title }}</span></a>
+  {% endif %}{% endfor %}
+  <div class="intro">
+    <h1>{{ site.title }}</h1>
+    <p>Mostly about AI. I have a soft spot for models that look at pictures and talk about them. Some notes are finished. Most aren’t.</p>
+    <p>The view is West Texas from a window seat, more or less.</p>
+    <div class="replant" hidden>
+      <button type="button" class="btn">Replant everything</button>
+      <span>Or click one field at a time. Towns are rare.</span>
+    </div>
+  </div>
+</section>
+
+<section class="notes" id="notes">
+{% if notes.length %}
+  {% set lead = notes[0] %}
+  <a class="lead" href="{{ lead.url }}">
+    {{ disc(lead) }}
+    <b>{{ lead.data.title }}</b>
+    <span>{{ lead.data.description }}<small>{{ lead.data.stage | stage }}{% if lead.data.draft %}, draft{% endif %}</small></span>
+  </a>
+  <div class="rest">
+    {{ key() }}
+    {% for note in notes %}{% if loop.index0 > 0 and loop.index0 < 5 %}{{ row(note) }}{% endif %}{% endfor %}
+    {% if notes.length > 5 %}<p><a href="/notes/">All {{ notes.length }} notes</a></p>{% endif %}
+  </div>
+{% else %}
+  <p class="key">Nothing planted yet. The first note is on its way.</p>
+{% endif %}
+</section>
+
+<section class="also" id="also">
+  <h2>Also here</h2>
+  {% for p in site.projects %}
+  <a href="{{ p.url }}"><b>{{ p.name }}</b><span>{{ p.blurb }}</span></a>
+  {% endfor %}
+</section>

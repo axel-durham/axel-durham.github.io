@@ -1,0 +1,196 @@
+@font-face {
+  font-family: Archivo;
+  src: url(fonts/archivo-latin-standard-normal.woff2) format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: Archivo;
+  font-style: italic;
+  src: url(fonts/archivo-latin-standard-italic.woff2) format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+/* Day: Red and Yellow Cliffs. Night: Light Coming on the Plains. The map's colours are in js/palettes.js. */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --ink: #37401f;
+  --btn: #4b6230;
+  --btn-ink: #ffffff;
+  --stage: #9a4a30;
+  --band: #ece8d2;
+  --foot: #4b6230;
+  --mark: #ffffff;
+  --code: #2b3218;
+  --edge: max(4vw, 16px);
+}
+:root[data-theme='night'] {
+  color-scheme: dark;
+  --bg: #1e1f42;
+  --ink: #f3e8d0;
+  --btn: #d5a258;
+  --btn-ink: #1d1b32;
+  --stage: #d6ad70;
+  --band: #2d3f5b;
+  --foot: #141329;
+  --mark: #d5a258;
+  --code: #141329;
+}
+:root[data-theme='night'] .by-day, :root:not([data-theme='night']) .by-night { display: none; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 18px/1.5 Archivo, 'Helvetica Neue', Arial, sans-serif;
+  overflow-x: clip;
+}
+canvas { display: block; }
+[hidden] { display: none !important; }
+a { color: inherit; }
+a:hover { color: var(--stage); }
+:is(a, button, summary):focus-visible { outline: 3px solid var(--stage); outline-offset: 3px; }
+h1, h2, h3, p { margin: 0; }
+small { font-size: 16px; color: var(--stage); }
+.skip { position: absolute; left: -999px; z-index: 1; background: var(--bg); padding: 10px 16px; }
+.skip:focus { left: 0; top: 0; }
+
+/* Header and footer */
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; padding: 10px var(--edge); }
+.bar :is(a, button) { padding: 10px 0; }
+.bar .name { font-weight: 700; font-stretch: 115%; text-decoration: none; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 0 28px; }
+.bar button { min-width: 44px; font: inherit; color: inherit; background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.bar button:hover { color: var(--stage); }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding: 40px var(--edge); background: var(--foot); color: #fff; }
+.foot span { display: flex; flex-wrap: wrap; gap: 12px 28px; }
+.foot a:hover { color: #fff; text-decoration-thickness: 3px; }
+
+/* The map. js/home.js reads the grid and the notes' places from here. */
+.hero { --cols: 9; --rows: 5; position: relative; aspect-ratio: var(--cols) / var(--rows); overflow: hidden; background: var(--band); }
+.map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.mark {
+  position: absolute;
+  left: calc(100% * var(--col) / var(--cols));
+  top: calc(100% * var(--row) / var(--rows));
+  width: calc(100% / var(--cols));
+  aspect-ratio: 1;
+  border: 4px solid var(--mark);
+}
+.mark span { position: absolute; left: -4px; top: 100%; width: max-content; max-width: 190px; padding: 6px 10px 8px; background: var(--bg); color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.25; }
+.mark:hover span { text-decoration: underline; }
+.mark-1 { --col: 5; --row: 1; }
+.mark-2 { --col: 7; --row: 2; }
+.mark-3 { --col: 6; --row: 3; }
+.intro {
+  position: absolute; left: 0; bottom: 0; width: calc(100% * 4 / 9); min-height: 60%;
+  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 20px;
+  padding: 28px var(--edge) 32px; background: var(--bg);
+}
+h1 { font-size: clamp(36px, 5vw, 62px); line-height: 1.02; font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; text-wrap: balance; }
+.intro p { max-width: 44ch; }
+.replant { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; font-size: 16px; }
+.btn { min-height: 44px; padding: 0 20px; font: inherit; font-size: 18px; font-weight: 700; color: var(--btn-ink); background: var(--btn); border: 0; cursor: pointer; }
+.btn:hover { background: var(--stage); }
+@media (max-width: 900px) {
+  .hero { --cols: 6; --rows: 6; }
+  .mark-1 { --col: 1; --row: 1; }
+  .mark-2 { --col: 3; --row: 0; }
+  .mark-3 { display: none; }
+  .intro { width: 100%; min-height: 50%; }
+}
+@media (max-width: 560px) {
+  .hero { --cols: 3; --rows: 7; }
+  .mark-2 { display: none; }
+  .intro { min-height: calc(100% * 3 / 7); }
+}
+
+/* Notes in lists */
+.disc { width: 100%; aspect-ratio: 1; }
+.notes { display: flex; flex-wrap: wrap; align-items: center; gap: 48px clamp(32px, 6vw, 88px); padding: clamp(48px, 7vw, 96px) var(--edge); }
+.lead { flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 20px; text-decoration: none; }
+.lead .disc { max-width: 480px; }
+.lead b { max-width: 17em; font-size: clamp(28px, 3vw, 38px); line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; }
+.lead span { max-width: 46ch; }
+.lead small { display: block; margin-top: 4px; }
+.rest { flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 36px; }
+.key { max-width: 24em; font-size: 22px; line-height: 1.35; font-weight: 700; }
+.row { display: grid; grid-template-columns: clamp(88px, 11vw, 144px) minmax(0, 1fr); gap: 24px; align-items: center; text-decoration: none; }
+.row b { display: block; font-size: 23px; line-height: 1.2; }
+.row span span { display: block; margin-top: 6px; }
+.row small { display: block; margin-top: 4px; }
+:is(.row, .lead):hover b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.list { padding: clamp(32px, 5vw, 72px) var(--edge) clamp(64px, 8vw, 112px); display: flex; flex-direction: column; gap: 32px; }
+.rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 40px clamp(32px, 5vw, 72px); }
+.lost { flex-flow: row wrap; align-items: center; gap: 32px 64px; }
+.lost .disc { width: min(100%, 360px); }
+.lost div { flex: 1 1 340px; }
+.lost p { margin-top: 20px; }
+
+/* Also here */
+.also { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); align-items: baseline; gap: 24px clamp(28px, 4vw, 64px); padding: clamp(40px, 5vw, 64px) var(--edge); background: var(--band); }
+.also h2 { font-size: clamp(30px, 3.4vw, 44px); line-height: 1.05; font-weight: 800; font-stretch: 112%; }
+.also a { text-decoration: none; }
+.also b { display: block; font-size: 24px; line-height: 1.2; text-decoration: underline; text-underline-offset: 4px; }
+.also span { display: block; margin-top: 8px; }
+
+/* A note */
+.over { height: clamp(320px, 38vw, 500px); background: var(--band); overflow: hidden; }
+.over canvas { width: 100%; height: 100%; }
+.ground { display: flex; }
+.swath { flex: 1 1 0; min-width: 0; background: var(--band) 0 0 / 100% auto repeat-y; }
+article { flex: 0 1 940px; min-width: 0; font-size: 19px; line-height: 1.6; }
+article header { position: relative; margin-top: clamp(-150px, -11vw, -60px); padding: 36px var(--edge) 0; background: var(--bg); }
+.meta { margin-top: 20px; font-size: 16px; }
+.prose, article > footer { max-width: calc(700px + 2 * var(--edge)); padding: 40px var(--edge) 0; }
+article > footer { padding-block: 40px 96px; }
+article > footer p + p { margin-top: 12px; }
+
+.prose > * { margin: 22px 0 0; }
+.prose > :first-child { margin-top: 0; }
+.prose p { text-wrap: pretty; }
+.prose :is(h2, h3) { margin-top: 48px; line-height: 1.15; }
+.prose h2 { font-size: 28px; }
+.prose h3 { font-size: 22px; }
+.prose li + li { margin-top: 8px; }
+.prose :is(img, video) { max-width: 100%; height: auto; display: block; }
+.prose figure { margin: 36px 0; }
+.prose figcaption { margin-top: 14px; font-size: 16px; line-height: 1.45; }
+.prose blockquote { padding: 20px 24px; background: var(--band); }
+.prose blockquote p + p { margin-top: 12px; }
+.prose hr { height: 8px; border: 0; background: var(--band); margin: 48px 0; }
+.prose pre { overflow-x: auto; padding: 20px 22px; background: var(--code); color: #fff; font: 15px/1.6 ui-monospace, Menlo, Consolas, monospace; }
+.prose :not(pre) > code { padding: 0.1em 0.35em; background: var(--band); font: 0.86em ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.prose .table { overflow-x: auto; }
+.prose table { width: 100%; border-collapse: collapse; font-size: 17px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.prose :is(th, td) { padding: 10px 16px 10px 0; text-align: left; vertical-align: top; border-bottom: 2px solid var(--band); }
+.prose th { border-bottom-color: var(--ink); }
+.prose .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+.prose .footnotes { font-size: 16px; }
+.prose .footnotes-sep { margin-bottom: 0; }
+.prose .footnote-ref a { text-decoration: none; font-weight: 700; }
+
+/* Code colours, light enough for both dark grounds */
+.token:is(.comment, .prolog) { color: #b3a78f; }
+.token:is(.keyword, .operator, .tag) { color: #e5b873; }
+.token:is(.string, .attr-value) { color: #c2c28a; }
+.token:is(.number, .boolean, .constant) { color: #e39a7b; }
+.token:is(.function, .class-name, .builtin, .attr-name) { color: #7cc8e2; }
+
+/* <patch-grid> */
+patch-grid { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px 32px; min-height: 350px; padding: clamp(16px, 3vw, 32px); background: var(--band); }
+patch-grid canvas { flex: 0 1 350px; width: 100%; max-width: 350px; min-width: 0; aspect-ratio: 1; }
+patch-grid > div { flex: 1 1 210px; }
+patch-grid b { display: block; font-size: 52px; line-height: 1; font-variant-numeric: tabular-nums; }
+patch-grid p { margin: 20px 0 8px; font-size: 16px; }
+patch-grid [role='group'] { display: flex; flex-wrap: wrap; gap: 6px; }
+patch-grid button { width: 48px; height: 44px; font: inherit; font-size: 16px; font-weight: 700; color: var(--stage); background: transparent; border: 2px solid var(--stage); cursor: pointer; }
+patch-grid button[aria-pressed='true'] { color: var(--bg); background: var(--stage); }
+
+@media print { .over, .swath, .bar nav, .foot { display: none; } article header { margin-top: 0; } }

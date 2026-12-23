@@ -1,0 +1,17 @@
+---
+layout: base.njk
+title: Notes
+permalink: /notes/
+eleventyExcludeFromCollections: true
+scripts: [discs.js]
+---
+{% from 'macros.njk' import row, key %}
+<section class="list">
+  <h1>Notes</h1>
+  {% if collections.notes.length %}
+  {{ key() }}
+  <div class="rows">{% for note in collections.notes %}{{ row(note) }}{% endfor %}</div>
+  {% else %}
+  <p class="key">Nothing planted yet. The first note is on its way.</p>
+  {% endif %}
+</section>

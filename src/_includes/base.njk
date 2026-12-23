@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{%- set pageTitle = (title + ' | ' + site.author) if title else site.title %}
+<title>{{ pageTitle }}</title>
+<meta name="description" content="{{ description or site.description }}">
+<link rel="canonical" href="{{ canonical or (page.url | htmlBaseUrl(site.url)) }}">
+<meta property="og:title" content="{{ title or site.title }}">
+<meta property="og:description" content="{{ description or site.description }}">
+<meta property="og:type" content="{{ 'article' if stage else 'website' }}">
+<meta property="og:url" content="{{ page.url | htmlBaseUrl(site.url) }}">
+<meta property="og:image" content="{{ site.url }}/assets/img/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="alternate" href="/feed.xml" type="application/atom+xml" title="{{ site.title }}">
+<link rel="preload" href="/assets/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+{%- if content and 'class="katex' in content %}
+<link rel="stylesheet" href="/assets/katex/katex.min.css">
+{%- endif %}
+<script>
+  // Before anything paints: a saved choice wins, otherwise follow the system.
+  (function () {
+    var saved; try { saved = localStorage.getItem('theme'); } catch (e) {}
+    document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day');
+  })();
+</script>
+<script type="module" src="/assets/js/theme.js"></script>
+{%- for s in scripts %}
+<script type="module" src="/assets/js/{{ s }}"></script>
+{%- endfor %}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="name" href="/">{{ site.author }}</a>
+  <nav aria-label="Main">
+    <a href="/notes/">Notes</a>
+    <a href="/#also">Also here</a>
+    <a href="{{ site.github }}">GitHub</a>
+    <button type="button" data-theme-toggle hidden>Night</button>
+  </nav>
+</header>
+<main id="main">
+{{ content | safe }}
+</main>
+<footer class="foot">
+  <span>{{ site.author }}</span>
+  <span><a href="/feed.xml">Feed</a><a href="{{ site.github }}">{{ site.github | replace('https://', '') }}</a></span>
+</footer>
+</body>
+</html>
