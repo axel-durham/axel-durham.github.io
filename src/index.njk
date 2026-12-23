@@ -37,10 +37,3 @@ scripts: [home.js, discs.js]
   <p class="key">Nothing planted yet. The first note is on its way.</p>
 {% endif %}
 </section>
-
-<section class="also" id="also">
-  <h2>Also here</h2>
-  {% for p in site.projects %}
-  <a href="{{ p.url }}"><b>{{ p.name }}</b><span>{{ p.blurb }}</span></a>
-  {% endfor %}
-</section>

@@ -52,7 +52,7 @@ npm run build   # exactly what gets deployed, in _site/
 
 1. In the repository, open Settings, then Pages. Under "Build and deployment", set Source to **GitHub Actions**.
 2. On the same page, set Custom domain to `axeldurham.com`.
-3. At the domain's DNS provider, replace the `A` records for `@` with the four below, delete any `AAAA` record for `@`, and replace the `www` record with a `CNAME` to `axel-durham.github.io`. Leave the records for `blackjack`, `poker` and `points` alone.
+3. At the domain's DNS provider, replace the `A` records for `@` with the four below, delete any `AAAA` record for `@`, and replace the `www` record with a `CNAME` to `axel-durham.github.io`. Leave the other records alone.
 
    ```
    185.199.108.153
@@ -67,7 +67,7 @@ npm run build   # exactly what gets deployed, in _site/
 
 | Path | What |
 | --- | --- |
-| `src/_data/site.js` | Name, links, stages, the "Also here" list |
+| `src/_data/site.js` | Name, links, stages |
 | `src/index.njk` | Home page |
 | `src/assets/site.css` | Page colors and layout, including where notes sit on the map |
 | `src/assets/js/palettes.js` | Map colors, measured from images of O'Keeffe's *Untitled (Red and Yellow Cliffs)* and *Light Coming on the Plains No. II* |

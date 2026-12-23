@@ -98,6 +98,10 @@ h1 { font-size: clamp(36px, 5vw, 62px); line-height: 1.02; font-weight: 800; fon
 .replant { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; font-size: 16px; }
 .btn { min-height: 44px; padding: 0 20px; font: inherit; font-size: 18px; font-weight: 700; color: var(--btn-ink); background: var(--btn); border: 0; cursor: pointer; }
 .btn:hover { background: var(--stage); }
+@media (min-width: 1800px) {
+  .intro { justify-content: flex-start; gap: 28px; font-size: 22px; }
+  .replant { margin-top: 16px; font-size: 18px; }
+}
 /* One more row, so the taller, narrower text stays below the river. */
 @media (max-width: 1400px) {
   .hero { --rows: 6; }
@@ -137,13 +141,6 @@ h1 { font-size: clamp(36px, 5vw, 62px); line-height: 1.02; font-weight: 800; fon
 .lost .disc { width: min(100%, 360px); }
 .lost div { flex: 1 1 340px; }
 .lost p { margin-top: 20px; }
-
-/* Also here */
-.also { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); align-items: baseline; gap: 24px clamp(28px, 4vw, 64px); padding: clamp(40px, 5vw, 64px) var(--edge); background: var(--band); }
-.also h2 { font-size: clamp(30px, 3.4vw, 44px); line-height: 1.05; font-weight: 800; font-stretch: 112%; }
-.also a { text-decoration: none; }
-.also b { display: block; font-size: 24px; line-height: 1.2; text-decoration: underline; text-underline-offset: 4px; }
-.also span { display: block; margin-top: 8px; }
 
 /* A note */
 .over { height: clamp(320px, 38vw, 500px); background: var(--band); overflow: hidden; }
