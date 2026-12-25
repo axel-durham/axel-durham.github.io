@@ -71,9 +71,7 @@ vec3 paint(vec2 p){
     float y=Y(p.x),s=(Y(p.x+.01)-Y(p.x-.01))/.02,d=(p.y-y)/sqrt(1.+s*s);
     float w=.030+.075*ease(.12,.92,n(vec2(p.x*.95,5.)))+.007*sin(p.x*13.)+.004*sin(p.x*29.+1.);          // swells and tapers, drawn by hand
     float w2=w+.004*sin(p.x*17.+2.),ad=d<0.?-d-w:d-w2;
-    float tx=5.55-.95*ease(1.25,.0,p.y)+.16*sin(p.y*5.2+.5),ts=.83*cos(p.y*5.2+.5),td=abs(p.x-tx)/sqrt(1.+ts*ts),tw=mix(.010,.026,ease(.0,1.1,p.y)),in2=step(p.y,Y(p.x)); // a thin branch
     float veil=n(vec2(p.x*1.1,sign(d)*7.+2.));if(ad>0.)c=mix(c,bank,mix(.35,.85,veil)*exp(-ad/mix(.016,.050,veil)));
-    c=mix(c,bank,.4*in2*exp(-max(td-tw,0.)/.018));c=mix(c,mix(water,wlight,.55),in2*ease(px,-px,td-tw));
     float u=(d+w)/(w+w2);vec3 wc=mix(mix(wlight,water,ease(.0,.42,u)),water,.25);wc=mix(wc,wlight,.5*ease(.45,.95,n(vec2(p.x*1.3,30.)))*ease(1.,.3,u));
     c=mix(c,wc,ease(px,-px,ad));}
   return c;

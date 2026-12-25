@@ -24,14 +24,14 @@
 /* Day: Red and Yellow Cliffs. Night: Light Coming on the Plains. The map's colours are in js/palettes.js. */
 :root {
   color-scheme: light;
-  --bg: #ffffff;
+  --bg: #fdfbf6;
   --ink: #37401f;
   --btn: #5a6b3b;
   --btn-ink: #ffffff;
   --stage: #9d4432;
   --band: #ece8d2;
   --foot: #5a6b3b;
-  --mark: #ffffff;
+  --mark: #fdfbf6;
   --code: #2b3218;
   --edge: max(4vw, 16px);
   --title: 'Cormorant Garamond', Garamond, 'Times New Roman', serif;
