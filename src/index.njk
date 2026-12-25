@@ -2,7 +2,7 @@
 layout: base.njk
 scripts: [home.js, discs.js]
 ---
-{% from 'macros.njk' import disc, row, key %}
+{% from 'macros.njk' import row %}
 {% set notes = collections.notes %}
 <section class="top">
   <div class="hero">
@@ -24,18 +24,9 @@ scripts: [home.js, discs.js]
 
 <section class="notes" id="notes">
 {% if notes.length %}
-  {% set lead = notes[0] %}
-  <a class="lead" href="{{ lead.url }}">
-    {{ disc(lead) }}
-    <b>{{ lead.data.title }}</b>
-    <span>{{ lead.data.description }}<small>{{ lead.data.stage | stage }}{% if lead.data.draft %}, draft{% endif %}</small></span>
-  </a>
-  <div class="rest">
-    {{ key() }}
-    {% for note in notes %}{% if loop.index0 > 0 and loop.index0 < 5 %}{{ row(note) }}{% endif %}{% endfor %}
-    {% if notes.length > 5 %}<p><a href="/notes/">All {{ notes.length }} notes</a></p>{% endif %}
-  </div>
+  <div class="rows">{% for note in notes %}{% if loop.index <= 6 %}{{ row(note) }}{% endif %}{% endfor %}</div>
+  {% if notes.length > 6 %}<p><a href="/notes/">All {{ notes.length }} notes</a></p>{% endif %}
 {% else %}
-  <p class="key">Nothing planted yet. The first note is on its way.</p>
+  <p class="plain">Nothing planted yet. The first note is on its way.</p>
 {% endif %}
 </section>

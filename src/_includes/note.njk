@@ -1,20 +1,17 @@
 ---
 layout: base.njk
 ---
-<div class="over" role="img" aria-label="One enormous round field from the air"><canvas data-field="{{ page | field(field) }}" data-stage="{{ stage }}"></canvas></div>
-<div class="ground">
-  <article>
-    <header>
-      <h1>{{ title }}</h1>
-      <p class="meta">{{ stage | stage }}, <time datetime="{{ page.date | iso }}">{{ page.date | month }}</time>.{% if draft %} Draft, not on the live site.{% endif %}</p>
-    </header>
-    <div class="prose">
+<div class="strip" role="img" aria-label="A row of fields from the air"><canvas data-field="{{ page | field(field) }}" data-stage="{{ stage }}"></canvas></div>
+<article>
+  <header>
+    <h1>{{ title }}</h1>
+    <p class="meta">{{ stage | stage }}, <time datetime="{{ page.date | iso }}">{{ page.date | month }}</time>.{% if draft %} Draft, not on the live site.{% endif %}</p>
+  </header>
+  <div class="prose">
 {{ content | safe }}
-    </div>
-    <footer>
-      {% if elsewhere %}<p>Also on {% for name, url in elsewhere %}<a href="{{ url }}">{{ name }}</a>{% if not loop.last %} and {% endif %}{% endfor %}.</p>{% endif %}
-      <p><a href="/notes/">Back to all notes</a></p>
-    </footer>
-  </article>
-  <div class="swath" aria-hidden="true"></div>
-</div>
+  </div>
+  <footer>
+    {% if elsewhere %}<p>Also on {% for name, url in elsewhere %}<a href="{{ url }}">{{ name }}</a>{% if not loop.last %} and {% endif %}{% endfor %}.</p>{% endif %}
+    <p><a href="/notes/">Back to all notes</a></p>
+  </footer>
+</article>

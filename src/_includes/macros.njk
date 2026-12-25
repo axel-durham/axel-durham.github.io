@@ -8,7 +8,3 @@
   <span><b>{{ note.data.title }}</b><span>{{ note.data.description }}</span><small>{{ note.data.stage | stage }}{% if note.data.draft %}, draft{% endif %}</small></span>
 </a>
 {% endmacro %}
-
-{% macro key() %}
-<p class="key"><span class="by-day">Every note is a field. Sage is an idea, yellow is growing, red is done.</span><span class="by-night">Every note is a field. Dark blue is an idea, gray-green is growing, gold is done.</span></p>
-{% endmacro %}

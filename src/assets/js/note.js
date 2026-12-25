@@ -1,90 +1,48 @@
-// A note page: the note's own field, enormous, across the top, and more country down the side.
+// A note page: one row of country across the top, with the note's own field in it.
 import { chance, fieldKind, paint, plant, theme, turbines } from './land.js';
 import { isNight } from './theme.js';
 
-const over = document.querySelector('.over canvas');
-const swath = document.querySelector('.swath');
-const seed = +over.dataset.field;
-const density = Math.min(2, devicePixelRatio || 1);
-
-function drawOver(T) {
-  const W = (over.width = Math.round(over.clientWidth * density)),
-    H = (over.height = Math.round(over.clientHeight * density));
-  const tile = Math.max(W * 0.46, 400 * density),
-    plots = new Map();
-  // The note's field goes in first, so its neighbors take other colors.
-  plant(plots, T, { i: 2, j: 1, kind: 'pivot', seed, crop: T.stage[over.dataset.stage] });
-  for (let j = 0; j < 3; j++)
-    for (let i = 0; i < 5; i++)
-      if (i !== 2 || j !== 1) plant(plots, T, { i, j, kind: 'pivot', seed: seed + i * 13 + j * 71 + 60 });
-  const view = [2.5 - W / tile / 2, 1.5 - (H * 0.42) / tile, W / tile, H / tile];
-  paint(over.getContext('2d'), { T, plots, cols: 5, rows: 3, view, box: [0, 0, W, H] });
-}
-
-// Eleven rows, repeated for as long as the note is. 'column,row'
-const ROWS = 11;
-const SIDE = {
-  '1,1': 'wind',
-  '0,3': 'cotton',
-  '2,5': 'wind',
-  '0,7': 'wind',
-  '1,8': 'cotton',
-  '3,2': 'cotton',
-};
-let url;
-function drawSwath(T) {
-  const width = swath.clientWidth;
-  if (width < 60) {
-    swath.style.backgroundImage = '';
-    return;
-  }
-  const cols = Math.max(1, Math.round(width / 150)),
-    c = (width * density) / cols,
-    plots = new Map(),
-    canvas = document.createElement('canvas');
-  canvas.width = Math.round(c * cols);
-  canvas.height = Math.round(c * ROWS);
-  for (let j = 0; j < ROWS; j++)
-    for (let i = 0; i < cols; i++) {
-      const own = seed + i * 311 + j * 977 + 5;
-      const kind = SIDE[(cols === 1 ? j % 2 : i) + ',' + j] || fieldKind(chance(own));
-      plant(plots, T, { i, j, kind, seed: own });
-    }
-  const g = canvas.getContext('2d');
-  paint(g, { T, plots, cols, rows: ROWS, box: [0, 0, canvas.width, canvas.height] });
-  for (const { i, j, kind } of plots.values())
-    if (kind === 'wind') {
-      g.setTransform(c, 0, 0, c, i * c, j * c);
-      turbines(g, T, 0.6 + j * 0.31);
-    }
-  return new Promise((done) => {
-    canvas.toBlob(
-      async (blob) => {
-        const old = url,
-          picture = new Image();
-        url = picture.src = URL.createObjectURL(blob);
-        await picture.decode().catch(() => {});
-        swath.style.backgroundImage = `url(${url})`;
-        if (old) URL.revokeObjectURL(old);
-        done();
-      },
-      'image/webp',
-      0.92,
-    );
-  });
-}
+const strip = document.querySelector('.strip');
+const canvas = strip.querySelector('canvas');
+const seed = +canvas.dataset.field;
 
 function draw() {
-  const T = theme(isNight());
-  drawOver(T);
-  return drawSwath(T);
+  const T = theme(isNight()),
+    cols = +getComputedStyle(strip).getPropertyValue('--cols'),
+    density = Math.min(2, devicePixelRatio || 1),
+    plots = new Map();
+  canvas.width = Math.round(canvas.clientWidth * density);
+  canvas.height = Math.round(canvas.clientHeight * density);
+  // The note's field goes in first, so its neighbors take other colors.
+  const own = Math.floor(cols / 3);
+  plant(plots, T, { i: own, j: 0, kind: 'pivot', seed, crop: T.stage[canvas.dataset.stage] });
+  const placed = { [own - 1]: 'wind', [own + 3]: 'cotton' };
+  for (let i = 0; i < cols; i++) {
+    const s = seed + i * 311 + 5;
+    if (i !== own) plant(plots, T, { i, j: 0, kind: placed[i] || fieldKind(chance(s)), seed: s });
+  }
+  const g = canvas.getContext('2d'),
+    c = canvas.width / cols;
+  paint(g, {
+    T,
+    plots,
+    cols,
+    rows: 1,
+    view: [0, 0, cols, canvas.height / c],
+    box: [0, 0, canvas.width, canvas.height],
+  });
+  for (const { i, kind } of plots.values())
+    if (kind === 'wind') {
+      g.setTransform(c, 0, 0, c, i * c, 0);
+      turbines(g, T, 0.9);
+    }
 }
 
 let width = 0;
 new ResizeObserver(() => {
-  if (over.clientWidth !== width) {
-    width = over.clientWidth;
+  if (canvas.clientWidth !== width) {
+    width = canvas.clientWidth;
     draw();
   }
-}).observe(over);
-document.addEventListener('themechange', (e) => e.detail.push(draw()));
+}).observe(canvas);
+document.addEventListener('themechange', draw);
