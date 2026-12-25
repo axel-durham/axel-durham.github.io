@@ -22,10 +22,11 @@
 <link rel="stylesheet" href="/assets/katex/katex.min.css">
 {%- endif %}
 <script>
-  // Before anything paints: a saved choice wins, otherwise follow the system.
+  // Before anything paints: follow the system, unless the reader has switched since the system last changed.
   (function () {
-    var saved; try { saved = localStorage.getItem('theme'); } catch (e) {}
-    document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day');
+    var system = matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day', choice;
+    try { choice = (localStorage.getItem('theme-choice') || '').split(' while '); } catch (e) { choice = []; }
+    document.documentElement.dataset.theme = choice[1] === system ? choice[0] : system;
   })();
 </script>
 <script type="importmap">{{ assets.importMap | safe }}</script>
