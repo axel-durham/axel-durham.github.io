@@ -1,6 +1,6 @@
 // <patch-grid></patch-grid>: a landscape cut into the squares a vision model would see.
 // An example of an interactive figure: put a module here, load it from a note, use its tag in the Markdown.
-import { BARE, T, path, pick, pivot, rng, use } from '../draw.js';
+import { paint, plant, theme } from '../land.js';
 import { isNight } from '../theme.js';
 
 const SIDE = 336; // pixels in the picture
@@ -9,53 +9,27 @@ const SIZES = [56, 28, 14, 8];
 function house(g, q, x, y) {
   g.fillStyle = '#fff';
   g.fillRect(x * q, (y + 4) * q, 10 * q, 6 * q);
-  path(g, [
-    [x * q, (y + 4) * q],
-    [(x + 5) * q, y * q],
-    [(x + 10) * q, (y + 4) * q],
-  ]);
+  g.beginPath();
+  g.moveTo(x * q, (y + 4) * q);
+  g.lineTo((x + 5) * q, y * q);
+  g.lineTo((x + 10) * q, (y + 4) * q);
   g.fill();
   g.fillStyle = '#0c2033';
   g.fillRect((x + 4) * q, (y + 6.5) * q, 2.4 * q, 3.5 * q);
 }
 
 function landscape() {
-  use(isNight());
-  const P = SIDE * 3,
-    u = P / 2.4,
+  const T = theme(isNight()),
+    P = SIDE * 3,
+    plots = new Map(),
     canvas = document.createElement('canvas');
+  plant(plots, T, { i: 1, j: 1, kind: 'pivot', seed: 48, crop: T.feature });
+  for (let j = 0; j < 3; j++)
+    for (let i = 0; i < 3; i++)
+      if (i !== 1 || j !== 1) plant(plots, T, { i, j, kind: 'pivot', seed: i * 19 + j * 57 + 11 });
   canvas.width = canvas.height = P;
   const g = canvas.getContext('2d');
-  g.translate(-u * 0.3, -u * 0.35);
-  for (let i = 0; i < 3; i++)
-    for (let j = 0; j < 3; j++) {
-      const r = rng(i * 5 + j * 11 + 70);
-      g.fillStyle = pick(r, BARE);
-      g.fillRect(i * u, j * u, u, u);
-      pivot(
-        g,
-        (i + 0.5) * u,
-        (j + 0.5) * u,
-        u * 0.48,
-        r,
-        i === 1 && j === 1 ? !isNight() : (i + j) % 2 ? 'young' : undefined,
-      );
-    }
-  g.strokeStyle = T.roads;
-  g.lineWidth = 9;
-  for (let i = 0; i < 4; i++) {
-    path(g, [
-      [i * u, 0],
-      [i * u, 3 * u],
-    ]);
-    g.stroke();
-    path(g, [
-      [0, i * u],
-      [3 * u, i * u],
-    ]);
-    g.stroke();
-  }
-  g.setTransform(1, 0, 0, 1, 0, 0);
+  paint(g, { T, plots, cols: 3, rows: 3, view: [0.3, 0.35, 2.4, 2.4], box: [0, 0, P, P] });
   house(g, 3, 212, 128);
   return canvas;
 }

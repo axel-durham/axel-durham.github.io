@@ -1,7 +1,6 @@
 // The map on the home page. The grid and where each note sits come from CSS
 // (--cols, --rows on .hero, --col, --row on .mark), so the breakpoints live in one place.
-import { BARE, T, TAU, cell, grain, kind, path, pick, pivot, rng, turbines, use } from './draw.js';
-import { CROP } from './discs.js';
+import { TAU, anyKind, chance, fieldKind, paint as paintLand, plant, theme, turbines } from './land.js';
 import { isNight } from './theme.js';
 
 const SWEEP = 1100; // ms for one sprinkler arm to go round
@@ -9,8 +8,8 @@ const FRAME = 30; // ms between turbine frames
 
 // The first view is composed, by number of columns. Everything after a replant is luck.
 const FIRST = {
-  9: { '2,0': 'wind', '3,0': 'wind', '8,3': 'wind', '8,1': 'cotton', '4,3': 'cotton' },
-  6: { '0,0': 'wind', '1,0': 'wind', '5,1': 'cotton' },
+  9: { '2,0': 'wind', '3,0': 'strips', '8,3': 'wind', '8,1': 'cotton', '4,3': 'cotton', '6,4': 'town' },
+  6: { '0,0': 'wind', '5,1': 'cotton', '4,2': 'wind' },
   3: { '0,0': 'wind', '2,2': 'cotton' },
 };
 
@@ -19,6 +18,7 @@ const map = hero.querySelector('.map');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const replants = {}; // how many times each cell has been replanted
 let grid = {};
+let fields = {}; // what grows in each cell, by day and by night
 let scene = null; // the finished ground, without turbines
 let before = null; // what was on screen when a sweep started
 let farms = []; // cells with turbines, redrawn every frame
@@ -38,78 +38,55 @@ function measure() {
   grid = { cols, rows, notes, size: hero.clientWidth / cols };
 }
 
-function river(g, W) {
-  const { cols, size: c } = grid,
-    bend = cols / 9;
-  const line = (width, colour) => {
-    g.strokeStyle = colour;
-    g.lineWidth = width;
-    g.lineJoin = 'round';
-    const points = [];
-    // Runs past both sides of the map, so neither cut end ever shows.
-    for (let t = -0.08; t <= 1.06; t += 0.01) {
-      const wiggle =
-        Math.sin(t * 21 * bend) * 0.17 + Math.sin(t * 47 * bend + 1) * 0.11 + Math.sin(t * 83 * bend) * 0.04;
-      points.push([W * (0.02 + t), c * (1.68 - t * 1.52 + wiggle)]);
-    }
-    path(g, points);
-    g.stroke();
-  };
-  line(c * 0.17, T.river[0]);
-  line(c * 0.115, T.river[1]);
-  line(c * 0.06, T.river[2]);
+function sow(name, id) {
+  const [i, j] = id.split(',').map(Number),
+    again = replants[id] || 0,
+    seed = i * 311 + j * 977 + 131 + again * 7919,
+    note = grid.notes[id],
+    T = theme(name === 'night');
+  if (note) return plant(fields[name], T, { i, j, kind: 'pivot', seed: +note.field, crop: T.stage[note.stage] });
+  const p = chance(seed),
+    kind = again ? anyKind(p) : FIRST[grid.cols][id] || fieldKind(p);
+  return plant(fields[name], T, { i, j, kind, seed });
 }
 
-function plant() {
-  use(isNight());
-  const { cols, rows, notes, size: c } = grid,
-    W = cols * c,
-    H = rows * c;
-  const density = Math.min(2, devicePixelRatio || 1);
-  const canvas = document.createElement('canvas');
-  canvas.width = W * density;
-  canvas.height = H * density;
-  const g = canvas.getContext('2d', { willReadFrequently: true });
-  g.scale(density, density);
-  farms = [];
-  for (let j = 0; j < rows; j++)
-    for (let i = 0; i < cols; i++) {
-      const id = i + ',' + j,
-        x = i * c,
-        y = j * c,
-        again = replants[id] || 0;
-      const r = rng(i * 31 + j * 97 + cols + 3 + again * 1009),
-        note = notes[id];
-      if (note) {
-        g.fillStyle = pick(r, BARE);
-        g.fillRect(x, y, c, c);
-        pivot(g, x + c / 2, y + c / 2, c * 0.48, rng(+note.field), CROP[note.stage]);
-        continue;
-      }
-      const p = r();
-      const what = again ? kind(p) : FIRST[cols][id] || (p < 0.68 ? 'pivot' : p < 0.8 ? 'four' : 'strips');
-      cell(g, what, x, y, c, r);
-      if (what === 'wind') farms.push([i, j]);
+// Notes and placed tiles go in first, then everything else picks colors around them.
+function sowAll() {
+  const { cols, rows, notes } = grid,
+    inside = (id) => id.split(',').every((v, k) => +v < [cols, rows][k]);
+  const placed = [...Object.keys(notes), ...Object.keys(FIRST[cols])].filter(inside);
+  const order = new Set([...placed, ...everyCell().map(([i, j]) => i + ',' + j)]);
+  for (const name of ['day', 'night']) {
+    fields[name] = new Map();
+    for (const id of order) sow(name, id);
+  }
+}
+
+// Paints the ground, or only the given cells when the rest hasn't changed.
+function groundwork(cells) {
+  const { cols, rows, size } = grid,
+    night = isNight(),
+    plots = fields[night ? 'night' : 'day'];
+  const density = Math.min(2, devicePixelRatio || 1, Math.sqrt(12e6 / (cols * size * rows * size)));
+  if (!cells || !scene) {
+    scene = document.createElement('canvas');
+    scene.width = Math.round(cols * size * density);
+    scene.height = Math.round(rows * size * density);
+    cells = null;
+  }
+  const g = scene.getContext('2d'),
+    c = scene.width / cols,
+    land = { T: theme(night), plots, cols, rows, river: true };
+  if (cells)
+    for (const [i, j] of cells) {
+      const x = Math.floor(i * c),
+        y = Math.floor(j * c),
+        w = Math.ceil((i + 1) * c) - x,
+        h = Math.min(scene.height, Math.ceil((j + 1) * c)) - y;
+      paintLand(g, { ...land, view: [x / c, y / c, w / c, h / c], box: [x, y, w, h] });
     }
-  g.strokeStyle = T.roads;
-  g.lineWidth = 2;
-  for (let i = 0; i <= cols; i++) {
-    path(g, [
-      [i * c, 0],
-      [i * c, H],
-    ]);
-    g.stroke();
-  }
-  for (let j = 0; j <= rows; j++) {
-    path(g, [
-      [0, j * c],
-      [W, j * c],
-    ]);
-    g.stroke();
-  }
-  river(g, W);
-  grain(g, canvas.width, canvas.height);
-  return canvas;
+  else paintLand(g, { ...land, view: [0, 0, cols, scene.height / c], box: [0, 0, scene.width, scene.height] });
+  farms = [...plots.values()].filter((p) => p.kind === 'wind').map((p) => [p.i, p.j]);
 }
 
 function inCell(g, i, j, c, draw) {
@@ -128,14 +105,15 @@ function paint(t, turbinesOnly = false) {
     turbinesOnly = false;
   }
   const g = map.getContext('2d'),
-    c = map.width / grid.cols;
+    c = map.width / grid.cols,
+    T = theme(isNight());
   if (!turbinesOnly) g.drawImage(scene, 0, 0);
   for (const [i, j] of farms)
     inCell(g, i, j, c, (x, y) => {
       if (turbinesOnly) g.drawImage(scene, x, y, c, c, x, y, c, c);
       g.translate(x, y);
       g.scale(c, c);
-      turbines(g, calm.matches ? 0.9 : t / 1000);
+      turbines(g, T, calm.matches ? 0.9 : t / 1000);
     });
   // A sprinkler arm swings once round, and the new ground comes up behind it.
   for (const s of sweeps) {
@@ -152,12 +130,11 @@ function paint(t, turbinesOnly = false) {
       g.drawImage(before, x, y, c, c, x, y, c, c);
     });
     if (p > 0) {
-      g.strokeStyle = '#fff';
-      g.lineWidth = c * 0.03;
-      path(g, [
-        [mx, my],
-        [mx + Math.cos(angle) * c * 0.48, my + Math.sin(angle) * c * 0.48],
-      ]);
+      g.strokeStyle = T.bale;
+      g.lineWidth = c * 0.014;
+      g.beginPath();
+      g.moveTo(mx, my);
+      g.lineTo(mx + Math.cos(angle) * c * 0.48, my + Math.sin(angle) * c * 0.48);
       g.stroke();
     }
   }
@@ -168,7 +145,7 @@ function sweep(cells) {
   before.width = map.width;
   before.height = map.height;
   before.getContext('2d').drawImage(map, 0, 0);
-  scene = plant();
+  groundwork(cells.length > 1 ? null : cells);
   const start = performance.now();
   sweeps = calm.matches ? [] : cells.map(([i, j]) => ({ i, j, start: start + (cells.length > 1 ? (i + j) * 60 : 0) }));
   paint(start);
@@ -179,6 +156,7 @@ const everyCell = () =>
 
 function replant(cells) {
   for (const [i, j] of cells) replants[i + ',' + j] = (replants[i + ',' + j] || 0) + 1;
+  for (const name of ['day', 'night']) for (const [i, j] of cells) sow(name, i + ',' + j);
   sweep(cells);
 }
 
@@ -193,13 +171,16 @@ function tick(t) {
   paint(t, !sweeping);
 }
 
-let width = 0;
+let width = 0,
+  shape = '';
 new ResizeObserver(() => {
   if (hero.clientWidth === width) return;
   width = hero.clientWidth;
   sweeps = [];
   measure();
-  scene = plant();
+  if (grid.cols + ',' + grid.rows !== shape) sowAll();
+  shape = grid.cols + ',' + grid.rows;
+  groundwork();
   paint(performance.now());
 }).observe(hero);
 new IntersectionObserver(([entry]) => {

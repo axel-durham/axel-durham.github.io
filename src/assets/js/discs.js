@@ -1,23 +1,23 @@
 // The round field beside each note in a list.
-import { pivot, rng, use } from './draw.js';
+import { paint, plant, theme } from './land.js';
 import { isNight } from './theme.js';
 
 const SIZE = 720;
-// What pivot() calls a crop: true is grown, 'young' is growing, false is bare ground.
-export const CROP = { done: true, growing: 'young', idea: false };
+const RIM = 0.038; // the ground around a field, in tiles
 
 function draw() {
-  use(isNight());
+  const T = theme(isNight());
   for (const canvas of document.querySelectorAll('canvas.disc')) {
+    const plots = new Map(),
+      seed = +canvas.dataset.field;
+    plant(plots, T, { i: 0, j: 0, kind: 'pivot', seed, crop: T.stage[canvas.dataset.stage] });
     canvas.width = canvas.height = SIZE;
-    pivot(
-      canvas.getContext('2d'),
-      SIZE / 2,
-      SIZE / 2,
-      SIZE / 2 - 2,
-      rng(+canvas.dataset.field),
-      CROP[canvas.dataset.stage],
-    );
+    const g = canvas.getContext('2d');
+    g.beginPath();
+    g.arc(SIZE / 2, SIZE / 2, SIZE / 2 - 1, 0, 7);
+    g.clip();
+    const view = [RIM, RIM, 1 - 2 * RIM, 1 - 2 * RIM];
+    paint(g, { T, plots, cols: 1, rows: 1, view, box: [0, 0, SIZE, SIZE] });
   }
 }
 draw();

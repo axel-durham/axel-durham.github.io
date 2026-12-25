@@ -71,5 +71,6 @@ npm run build   # exactly what gets deployed, in _site/
 | `src/index.njk` | Home page |
 | `src/assets/site.css` | Page colors and layout, including where notes sit on the map |
 | `src/assets/js/palettes.js` | Map colors, measured from images of O'Keeffe's *Untitled (Red and Yellow Cliffs)* and *Light Coming on the Plains No. II* |
-| `src/assets/js/draw.js` | The tiles. `kind()` sets how often each one turns up |
+| `src/assets/js/land.js` | Plants and draws the tiles. `anyKind()` sets how often each one turns up |
+| `src/assets/js/shader.js` | The paint itself, one WebGL shader |
 | `src/assets/js/home.js` | The map: replanting, turbines, day to night |

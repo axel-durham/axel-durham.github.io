@@ -2,45 +2,103 @@
 // Day: Untitled (Red and Yellow Cliffs), 1940. Night: Light Coming on the Plains No. II, 1917.
 export const THEMES = {
   day: {
-    veg: ['#ce7556', '#da8869', '#ce7556', '#d28f6c', '#e39a7b'],
-    young: ['#e5b873', '#eece9b', '#e2bc7e'],
-    bare: ['#cbbd8f', '#cdbfa2', '#c2c28a', '#cdb48b', '#c0ae80', '#c5b292'],
-    roads: '#f3e4bf',
-    river: ['#4b6230', '#eece9b', '#44b0d6'],
-    soil: ['#ce7556', '#c76b4d'],
-    dirt: '#dfb593',
-    lint: '#ffffff',
-    shade: 'rgba(58,44,24,.5)',
-    white: '#ffffff',
-    steel: '#d8d2c0',
-    bales: ['#ffffff', '#ffffff', '#eece9b'],
-    wrap: '#f6efdc',
-    roofs: ['#f8f1de', '#44b0d6', '#b3573a', '#cdbfa2', '#e5b873', '#6f7543'],
-    tree: '#4b6230',
-    turf: '#5a6d30',
-    track: '#ce7556',
-    grain: 16,
+    // Each color three ways: rich in the shade, itself, and pale in the light.
+    ramps: [
+      ['#b04e35', '#cf7350', '#eab495'], // 0 coral
+      ['#cd8770', '#e4ab95', '#f5dccb'], // 1 pink
+      ['#c5852f', '#e0ae58', '#f4dea6'], // 2 yellow
+      ['#7f8a52', '#abb27c', '#dde0be'], // 3 sage
+      ['#b3a795', '#dcd2bf', '#f6efe1'], // 4 chalk
+      ['#c9ab76', '#ddc797', '#f1e6c8'], // 5 sand
+      ['#a9a56f', '#c5bf91', '#e4dcba'], // 6 straw
+      ['#57602f', '#7a7f45', '#aeb077'], // 7 olive
+      ['#7e3022', '#9d4432', '#cf7f62'], // 8 rust
+    ],
+    // How often each crop is planted: [color, share].
+    mix: [
+      [0, 0.22],
+      [1, 0.13],
+      [2, 0.21],
+      [3, 0.12],
+      [4, 0.09],
+      [7, 0.12],
+      [8, 0.11],
+    ],
+    // Ground that sets off each crop: the color, then how light, so 3.85 is a light sage.
+    ground: {
+      0: [3.85, 5.8, 4.7, 6.9],
+      1: [3.45, 6.35, 5.35, 7.75],
+      2: [4.75, 6.4, 1.85, 3.4],
+      3: [5.85, 1.85, 4.8, 5.4],
+      4: [6.3, 5.3, 3.4, 1.6],
+      7: [5.8, 1.85, 4.7, 6.9],
+      8: [5.8, 3.8, 6.85, 4.6],
+    },
+    // The neighbor each crop may fade toward.
+    fade: [1, 2, 1, 2, 1, 0, 0, 3, 0],
+    hills: [0, 1, 0],
+    stage: { idea: 3, growing: 2, done: 0 },
+    feature: 8, // the field with the house in the patch figure
+    gap: '#fffdf7',
+    water: '#3b83a6',
+    shallows: '#93c4cf',
+    bank: '#6d7f48',
+    road: '#fbf1da',
+    bale: '#fffaf0',
+    roofs: ['#fbf3e4', '#d6805f', '#a5b0b4'],
+    blade: '#fffdf6',
+    bladeShade: '#e9dcc6',
+    shadow: 'rgba(104,28,18,.72)',
   },
   night: {
-    veg: ['#d5a258', '#d7a761', '#d3a051', '#ce9e62', '#d6ad70'],
-    young: ['#5c7169', '#697768', '#516766'],
-    bare: ['#2d3f5b', '#344961', '#273453', '#3b5063', '#22294d', '#344961'],
-    roads: '#405663',
-    river: ['#1e1f42', '#5c7169', '#d7a761'],
-    soil: ['#2d3f5b', '#273453'],
-    dirt: '#4a5f64',
-    lint: '#d6ad70',
-    shade: 'rgba(16,14,34,.6)',
-    white: '#efdcb8',
-    steel: '#8f8c65',
-    bales: ['#d5a258', '#d5a258', '#9e9361'],
-    wrap: '#efdcb8',
-    roofs: ['#516766', '#405663', '#697768', '#3b5063', '#7b8267', '#22294d'],
-    tree: '#1e1f42',
-    turf: '#697768',
-    track: '#344961',
-    grain: 9,
-    lights: '#ffd68a',
+    // Each color three ways: rich in the shade, itself, and pale in the light.
+    ramps: [
+      ['#a87434', '#d8a759', '#f3daa0'], // 0 gold
+      ['#2f5860', '#55807f', '#a4c0ad'], // 1 teal
+      ['#8aa495', '#bccbab', '#efebc8'], // 2 dawn
+      ['#1f4450', '#33606a', '#6a9294'], // 3 deep green
+      ['#274a7c', '#3f6a9c', '#86a8bf'], // 4 blue
+      ['#1d2b5a', '#2a3b70', '#4a6494'], // 5 indigo
+      ['#18204c', '#212d5e', '#33497c'], // 6 navy
+      ['#5f88a8', '#8fb2c4', '#cfe0dc'], // 7 pale blue
+      ['#8f5f2b', '#b98340', '#e0b877'], // 8 amber
+    ],
+    // How often each crop is planted: [color, share].
+    mix: [
+      [0, 0.24],
+      [1, 0.18],
+      [2, 0.12],
+      [3, 0.1],
+      [4, 0.17],
+      [7, 0.1],
+      [8, 0.09],
+    ],
+    // Ground that sets off each crop: the color, then how light, so 3.85 is a light sage.
+    ground: {
+      0: [5.4, 6.3, 3.3, 4.12],
+      1: [6.2, 5.3, 6.6, 5.6],
+      2: [5.4, 3.3, 4.15, 6.4],
+      3: [6.2, 5.7, 5.3, 6.6],
+      4: [6.15, 3.1, 5.12, 6.4],
+      7: [5.4, 6.3, 3.3, 5.6],
+      8: [6.3, 5.4, 3.25, 5.6],
+    },
+    // The neighbor each crop may fade toward.
+    fade: [2, 2, 0, 1, 1, 0, 0, 2, 0],
+    hills: [4, 1, 4],
+    stage: { idea: 4, growing: 1, done: 0 },
+    feature: 3, // the field with the house in the patch figure
+    gap: '#0f1436',
+    water: '#e2ad5c',
+    shallows: '#fbe6b0',
+    bank: '#3b7478',
+    road: '#a9c2bb',
+    bale: '#f3d9a0',
+    roofs: ['#6f9cc0', '#4b838a', '#2f5a93'],
+    blade: '#fff3d4',
+    bladeShade: '#d9c698',
+    shadow: 'rgba(5,8,34,.85)',
+    lights: true,
   },
 };
-// The page colours that go with these are the custom properties at the top of site.css.
+// The page colors that go with these are the custom properties at the top of site.css.
