@@ -56,7 +56,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 19px/1.5 Newsreader, Georgia, serif;
+  font: 18px/1.5 Newsreader, Georgia, serif;
   overflow-x: clip;
 }
 canvas { display: block; }
@@ -73,7 +73,7 @@ small { font-size: 16px; color: var(--stage); }
 /* Header and footer */
 .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; padding: 10px var(--edge); }
 .bar :is(a, button) { padding: 10px 0; }
-.bar .name { font-size: 26px; line-height: 1.1; text-decoration: none; }
+.bar .name { font-size: 24px; line-height: 1.1; text-decoration: none; }
 .bar nav:only-child { margin-left: auto; }
 .bar nav { display: flex; flex-wrap: wrap; gap: 0 28px; }
 .bar button { min-width: 44px; font: inherit; color: inherit; background: none; border: 0; text-decoration: underline; cursor: pointer; }
@@ -84,7 +84,7 @@ small { font-size: 16px; color: var(--stage); }
 
 /* The map. js/home.js reads the grid and the notes' places from here. */
 .top { position: relative; }
-.hero { --cols: 9; --rows: 5; position: relative; aspect-ratio: var(--cols) / var(--rows); overflow: hidden; background: var(--band); }
+.hero { --cols: 14; --rows: 6; position: relative; aspect-ratio: var(--cols) / var(--rows); overflow: hidden; background: var(--band); }
 .map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
 .mark {
   position: absolute;
@@ -96,32 +96,49 @@ small { font-size: 16px; color: var(--stage); }
 }
 .mark span { position: absolute; left: -4px; top: 100%; width: max-content; max-width: 190px; padding: 6px 10px 8px; background: var(--bg); color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.25; }
 .mark:hover span { text-decoration: underline; }
-.mark-1 { --col: 5; --row: 1; }
-.mark-2 { --col: 7; --row: 2; }
-.mark-3 { --col: 6; --row: 3; }
+.mark-1 { --col: 7; --row: 2; }
+.mark-2 { --col: 11; --row: 1; }
+.mark-3 { --col: 9; --row: 3; }
 .intro {
-  position: absolute; left: 0; bottom: 0; width: calc(100% * 4 / 9); min-height: 60%;
-  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 20px;
-  padding: 28px var(--edge) 32px; background: var(--bg);
+  position: absolute; left: 0; bottom: 0; width: calc(100% * 5 / 14); min-height: calc(100% * 4 / 6);
+  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 16px;
+  padding: 24px var(--edge) 28px; background: var(--bg); font-size: 17px; line-height: 1.45;
 }
-h1 { font-size: clamp(42px, 5vw, 68px); line-height: 1; letter-spacing: -0.01em; text-wrap: balance; }
-.intro h1 { font-size: clamp(54px, 6.4vw, 112px); font-weight: 500; letter-spacing: -0.02em; }
+h1 { font-size: clamp(40px, 4.4vw, 60px); line-height: 1; letter-spacing: -0.01em; text-wrap: balance; }
+.intro h1 { font-size: clamp(54px, 5.2vw, 104px); font-weight: 500; letter-spacing: -0.02em; }
 .intro p { max-width: 54ch; text-wrap: pretty; }
 .replant { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; font-size: 16px; }
 .btn { min-height: 44px; padding: 0 20px; font: inherit; font-size: 18px; font-weight: 600; color: var(--btn-ink); background: var(--btn); border: 0; cursor: pointer; }
 .btn:hover { background: var(--stage); }
+/* Tiles stay near an eighth of the screen's height, so wider screens get more of them, not bigger ones. */
 @media (min-width: 1800px) {
-  .intro { justify-content: flex-start; gap: 28px; font-size: 22px; }
-  .replant { margin-top: 16px; font-size: 18px; }
+  .intro { justify-content: flex-start; gap: 24px; font-size: 20px; }
+  .replant { margin-top: 12px; }
+}
+@media (min-width: 2800px) {
+  .hero { --cols: 18; }
+  .intro { width: calc(100% * 6 / 18); font-size: 24px; }
+  .mark-1 { --col: 8; }
+  .mark-2 { --col: 14; }
+  .mark-3 { --col: 11; }
+}
+@media (max-width: 1799px) {
+  .hero { --cols: 12; }
+  .intro { width: calc(100% * 5 / 12); }
+  .mark-1 { --col: 6; }
+  .mark-2 { --col: 9; }
+  .mark-3 { --col: 8; }
 }
 /* One more row, so the taller, narrower text stays below the river. */
-@media (max-width: 1799px) {
-  .hero { --rows: 6; }
-  .intro { min-height: calc(100% * 4 / 6); }
+@media (max-width: 1399px) {
+  .hero { --rows: 7; }
+  .intro { min-height: calc(100% * 5 / 7); }
 }
 /* Too narrow to share the map: the text goes underneath, at whatever length it needs. */
 @media (max-width: 1199px) {
-  .hero { --rows: 4; }
+  .hero { --cols: 9; --rows: 4; }
+  .mark-1 { --col: 5; --row: 1; }
+  .mark-2 { --col: 7; --row: 2; }
   .mark-3 { display: none; }
   .intro { position: static; width: auto; min-height: 0; }
 }
@@ -141,14 +158,14 @@ h1 { font-size: clamp(42px, 5vw, 68px); line-height: 1; letter-spacing: -0.01em;
 .disc { width: 100%; aspect-ratio: 1; }
 .notes { display: flex; flex-wrap: wrap; align-items: center; gap: 48px clamp(32px, 6vw, 88px); padding: clamp(48px, 7vw, 96px) var(--edge); }
 .lead { flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 20px; text-decoration: none; }
-.lead .disc { max-width: 480px; }
-.lead b { max-width: 17em; font-size: clamp(34px, 3.7vw, 48px); line-height: 1.05; text-wrap: balance; }
+.lead .disc { max-width: 380px; }
+.lead b { max-width: 17em; font-size: clamp(32px, 3.2vw, 42px); line-height: 1.05; text-wrap: balance; }
 .lead span { max-width: 46ch; }
 .lead small { display: block; margin-top: 4px; }
 .rest { flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 36px; }
-.key { max-width: 24em; font-size: 28px; line-height: 1.2; }
-.row { display: grid; grid-template-columns: clamp(88px, 11vw, 144px) minmax(0, 1fr); gap: 24px; align-items: center; text-decoration: none; }
-.row b { display: block; font-size: 29px; line-height: 1.1; }
+.key { max-width: 24em; font-size: 25px; line-height: 1.2; }
+.row { display: grid; grid-template-columns: clamp(88px, 9vw, 120px) minmax(0, 1fr); gap: 24px; align-items: center; text-decoration: none; }
+.row b { display: block; font-size: 26px; line-height: 1.1; }
 .row span span { display: block; margin-top: 6px; }
 .row small { display: block; margin-top: 4px; }
 :is(.row, .lead):hover b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
@@ -160,12 +177,12 @@ h1 { font-size: clamp(42px, 5vw, 68px); line-height: 1; letter-spacing: -0.01em;
 .lost p { margin-top: 20px; }
 
 /* A note */
-.over { height: clamp(320px, 38vw, 500px); background: var(--band); overflow: hidden; }
+.over { height: clamp(260px, 29vw, 400px); background: var(--band); overflow: hidden; }
 .over canvas { width: 100%; height: 100%; }
 .ground { display: flex; }
 .swath { flex: 1 1 0; min-width: 0; background: var(--band) 0 0 / 100% auto repeat-y; }
-article { flex: 0 1 940px; min-width: 0; font-size: 20px; line-height: 1.6; }
-article header { position: relative; margin-top: clamp(-150px, -11vw, -60px); padding: 36px var(--edge) 0; background: var(--bg); }
+article { flex: 0 1 940px; min-width: 0; font-size: 19px; line-height: 1.6; }
+article header { position: relative; margin-top: clamp(-120px, -8vw, -50px); padding: 36px var(--edge) 0; background: var(--bg); }
 .meta { margin-top: 20px; font-size: 16px; }
 .prose, article > footer { max-width: calc(700px + 2 * var(--edge)); padding: 40px var(--edge) 0; }
 article > footer { padding-block: 40px 96px; }
@@ -175,8 +192,8 @@ article > footer p + p { margin-top: 12px; }
 .prose > :first-child { margin-top: 0; }
 .prose p { text-wrap: pretty; }
 .prose :is(h2, h3) { margin-top: 48px; line-height: 1.15; }
-.prose h2 { font-size: 36px; }
-.prose h3 { font-size: 28px; }
+.prose h2 { font-size: 33px; }
+.prose h3 { font-size: 26px; }
 .prose li + li { margin-top: 8px; }
 .prose :is(img, video) { max-width: 100%; height: auto; display: block; }
 .prose figure { margin: 36px 0; }

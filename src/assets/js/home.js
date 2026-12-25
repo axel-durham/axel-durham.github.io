@@ -8,7 +8,34 @@ const FRAME = 30; // ms between turbine frames
 
 // The first view is composed, by number of columns. Everything after a replant is luck.
 const FIRST = {
-  9: { '2,0': 'wind', '3,0': 'strips', '8,3': 'wind', '8,1': 'cotton', '4,3': 'cotton', '6,4': 'town' },
+  18: {
+    '2,0': 'wind',
+    '5,0': 'strips',
+    '15,1': 'cotton',
+    '17,3': 'wind',
+    '7,3': 'cotton',
+    '12,2': 'wind',
+    '13,4': 'town',
+  },
+  14: {
+    '2,0': 'wind',
+    '4,0': 'strips',
+    '12,1': 'cotton',
+    '13,3': 'wind',
+    '6,3': 'cotton',
+    '9,2': 'wind',
+    '11,4': 'town',
+  },
+  12: {
+    '2,0': 'wind',
+    '3,0': 'strips',
+    '10,1': 'cotton',
+    '11,3': 'wind',
+    '5,3': 'cotton',
+    '7,2': 'wind',
+    '10,4': 'town',
+  },
+  9: { '2,0': 'wind', '3,0': 'strips', '8,3': 'wind', '8,1': 'cotton', '4,3': 'cotton' },
   6: { '0,0': 'wind', '5,1': 'cotton', '4,2': 'wind' },
   3: { '0,0': 'wind', '2,2': 'cotton' },
 };
@@ -46,7 +73,7 @@ function sow(name, id) {
     T = theme(name === 'night');
   if (note) return plant(fields[name], T, { i, j, kind: 'pivot', seed: +note.field, crop: T.stage[note.stage] });
   const p = chance(seed),
-    kind = again ? anyKind(p) : FIRST[grid.cols][id] || fieldKind(p);
+    kind = again ? anyKind(p) : FIRST[grid.cols]?.[id] || fieldKind(p);
   return plant(fields[name], T, { i, j, kind, seed });
 }
 
@@ -54,7 +81,7 @@ function sow(name, id) {
 function sowAll() {
   const { cols, rows, notes } = grid,
     inside = (id) => id.split(',').every((v, k) => +v < [cols, rows][k]);
-  const placed = [...Object.keys(notes), ...Object.keys(FIRST[cols])].filter(inside);
+  const placed = [...Object.keys(notes), ...Object.keys(FIRST[cols] ?? {})].filter(inside);
   const order = new Set([...placed, ...everyCell().map(([i, j]) => i + ',' + j)]);
   for (const name of ['day', 'night']) {
     fields[name] = new Map();

@@ -10,7 +10,7 @@ const density = Math.min(2, devicePixelRatio || 1);
 function drawOver(T) {
   const W = (over.width = Math.round(over.clientWidth * density)),
     H = (over.height = Math.round(over.clientHeight * density));
-  const tile = Math.max(W * 0.62, 460 * density),
+  const tile = Math.max(W * 0.46, 400 * density),
     plots = new Map();
   // The note's field goes in first, so its neighbors take other colors.
   plant(plots, T, { i: 2, j: 1, kind: 'pivot', seed, crop: T.stage[over.dataset.stage] });
@@ -23,7 +23,15 @@ function drawOver(T) {
 
 // Eleven rows, repeated for as long as the note is. 'column,row'
 const ROWS = 11;
-const SIDE = { '1,1': 'wind', '0,3': 'cotton', '0,7': 'wind', '1,8': 'cotton', '0,10': 'town' };
+const SIDE = {
+  '1,1': 'wind',
+  '0,3': 'cotton',
+  '2,5': 'wind',
+  '0,7': 'wind',
+  '1,8': 'cotton',
+  '3,2': 'cotton',
+  '0,10': 'town',
+};
 let url;
 function drawSwath(T) {
   const width = swath.clientWidth;
@@ -31,7 +39,7 @@ function drawSwath(T) {
     swath.style.backgroundImage = '';
     return;
   }
-  const cols = width > 220 ? 2 : 1,
+  const cols = Math.max(1, Math.round(width / 150)),
     c = (width * density) / cols,
     plots = new Map(),
     canvas = document.createElement('canvas');
