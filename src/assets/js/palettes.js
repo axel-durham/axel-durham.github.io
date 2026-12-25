@@ -56,22 +56,22 @@ export const THEMES = {
       ['#a87434', '#d8a759', '#f3daa0'], // 0 gold
       ['#2f5860', '#55807f', '#a4c0ad'], // 1 teal
       ['#8aa495', '#bccbab', '#efebc8'], // 2 dawn
-      ['#1f4450', '#33606a', '#6a9294'], // 3 deep green
-      ['#274a7c', '#3f6a9c', '#86a8bf'], // 4 blue
-      ['#1d2b5a', '#2a3b70', '#4a6494'], // 5 indigo
-      ['#18204c', '#212d5e', '#33497c'], // 6 navy
-      ['#5f88a8', '#8fb2c4', '#cfe0dc'], // 7 pale blue
+      ['#19394a', '#2a5160', '#578085'], // 3 deep green
+      ['#1c3862', '#2f5380', '#6e90ac'], // 4 blue
+      ['#161f47', '#202c59', '#3b517d'], // 5 indigo
+      ['#111839', '#19234a', '#283c67'], // 6 navy
+      ['#41698a', '#6a90a8', '#b4cace'], // 7 pale blue
       ['#8f5f2b', '#b98340', '#e0b877'], // 8 amber
     ],
     // How often each crop is planted: [color, share].
     mix: [
-      [0, 0.24],
-      [1, 0.18],
-      [2, 0.12],
-      [3, 0.1],
-      [4, 0.17],
-      [7, 0.1],
-      [8, 0.09],
+      [0, 0.12],
+      [1, 0.2],
+      [2, 0.1],
+      [3, 0.17],
+      [4, 0.25],
+      [7, 0.12],
+      [8, 0.04],
     ],
     // Ground that sets off each crop: the color, then how light, so 3.85 is a light sage.
     ground: {
@@ -88,7 +88,7 @@ export const THEMES = {
     hills: [4, 1, 4],
     stage: { idea: 4, growing: 1, done: 0 },
     feature: 3, // the field with the house in the patch figure
-    gap: '#0f1436',
+    gap: '#0b0f2a',
     water: '#e2ad5c',
     shallows: '#fbe6b0',
     bank: '#3b7478',

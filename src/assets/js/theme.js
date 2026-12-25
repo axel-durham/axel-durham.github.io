@@ -1,4 +1,5 @@
-// Day and night. Anything that draws with the palette listens for `themechange`.
+// Day and night. Anything that draws with the palette listens for `themechange` and redraws at once. If part of that has
+// to wait, it adds a promise to `event.detail`, and the page holds its old look until everything is ready.
 // The site follows the system. Pressing the button overrides it, but only until the system next switches,
 // so a choice is saved together with what the system was set to: "day while night".
 const root = document.documentElement;
@@ -11,9 +12,16 @@ const label = () => (button.textContent = isNight() ? 'Day' : 'Night');
 
 function set(theme) {
   if (root.dataset.theme === theme) return;
-  root.dataset.theme = theme;
-  label();
-  document.dispatchEvent(new Event('themechange'));
+  const redraw = () => {
+    root.dataset.theme = theme;
+    label();
+    const waiting = [];
+    document.dispatchEvent(new CustomEvent('themechange', { detail: waiting }));
+    return Promise.all(waiting);
+  };
+  if (!document.startViewTransition) return void redraw();
+  const fade = document.startViewTransition(redraw);
+  fade.ready.catch(() => {}); // the tab is hidden, so there is nothing to fade
 }
 
 function remember(theme) {

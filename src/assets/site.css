@@ -38,13 +38,13 @@
 }
 :root[data-theme='night'] {
   color-scheme: dark;
-  --bg: #1e1f42;
+  --bg: #181a39;
   --ink: #f3e8d0;
   --btn: #d5a258;
   --btn-ink: #1d1b32;
   --stage: #d6ad70;
-  --band: #2d3f5b;
-  --foot: #141329;
+  --band: #25344f;
+  --foot: #0f1024;
   --mark: #d5a258;
   --code: #141329;
 }
@@ -60,6 +60,10 @@ body {
   overflow-x: clip;
 }
 canvas { display: block; }
+/* Day to night: js/theme.js redraws everything first, then the whole page fades across at once. */
+::view-transition { pointer-events: none; }
+::view-transition-group(root) { animation-duration: 0.5s; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
 [hidden] { display: none !important; }
 a { color: inherit; }
 a:hover { color: var(--stage); }

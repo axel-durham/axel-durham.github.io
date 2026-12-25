@@ -224,4 +224,8 @@ map.addEventListener('click', (e) => {
 const controls = document.querySelector('.replant');
 controls.hidden = false;
 controls.querySelector('button').addEventListener('click', () => replant(everyCell()));
-document.addEventListener('themechange', () => sweep(everyCell()));
+document.addEventListener('themechange', () => {
+  sweeps = [];
+  groundwork();
+  paint(performance.now());
+});

@@ -57,22 +57,27 @@ function drawSwath(T) {
       g.setTransform(c, 0, 0, c, i * c, j * c);
       turbines(g, T, 0.6 + j * 0.31);
     }
-  canvas.toBlob(
-    (blob) => {
-      const old = url;
-      url = URL.createObjectURL(blob);
-      swath.style.backgroundImage = `url(${url})`;
-      if (old) URL.revokeObjectURL(old);
-    },
-    'image/webp',
-    0.92,
-  );
+  return new Promise((done) => {
+    canvas.toBlob(
+      async (blob) => {
+        const old = url,
+          picture = new Image();
+        url = picture.src = URL.createObjectURL(blob);
+        await picture.decode().catch(() => {});
+        swath.style.backgroundImage = `url(${url})`;
+        if (old) URL.revokeObjectURL(old);
+        done();
+      },
+      'image/webp',
+      0.92,
+    );
+  });
 }
 
 function draw() {
   const T = theme(isNight());
   drawOver(T);
-  drawSwath(T);
+  return drawSwath(T);
 }
 
 let width = 0;
@@ -82,4 +87,4 @@ new ResizeObserver(() => {
     draw();
   }
 }).observe(over);
-document.addEventListener('themechange', draw);
+document.addEventListener('themechange', (e) => e.detail.push(draw()));

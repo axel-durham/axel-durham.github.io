@@ -42,10 +42,10 @@ vec3 land(vec2 p){
     vec3 b=vec3(W.x+wv,W.y+wv*.6-.012*sin(z.y*6.+sd),W.z-wv*.7);int w=z.x<b.x?0:z.x<b.y?1:z.x<b.z?2:3;float a0=w==0?-.2:w==1?b.x:w==2?b.y:b.z,a1=w==0?b.x:w==1?b.y:w==2?b.z:1.2;
     float v=.68+cloud(p*1.3+sd)*.25-.60*exp(-(a1-z.x)/.095)+.22*exp(-(z.x-a0)/.12);c=ramp(int(K[w]+.5),v);}
   else if(kind==3){
-    float x=s.x+.018*sin(s.y*3.6+sd)+.008*sin(s.y*8.),xx=x*5.+.32*sin(x*9.+sd),f=fract(xx);float v=.62-.34*exp(-(1.-f)/.34)+.16*exp(-f/.34)+cloud(p*1.4)*.25-(s.y-.5)*.12;c=ramp(0,v);
+    float x=s.x+.018*sin(s.y*3.6+sd)+.008*sin(s.y*8.),xx=x*5.+.32*sin(x*9.+sd),f=fract(xx);float v=.62-.34*exp(-(1.-f)/.34)+.16*exp(-f/.34)+cloud(p*1.4)*.25-(s.y-.5)*.12;int crop=int(K[0]+.5);c=ramp(crop,v);
     for(int b=0;b<9;b++){vec2 ij=vec2(b%3,b/3);float z=h(ij*3.7+sd);if(b==int(sd)%9||b==(int(sd)*5+4)%9||b==(int(sd)*7+2)%9)continue;
       vec2 m=q-(ij-1.)*.30-(vec2(z,h(ij+sd*2.))-.5)*.09;float a=(z-.5)*.5;m=mat2(cos(a),-sin(a),sin(a),cos(a))*m;
-      vec2 m2=m-vec2(.020,.018);float sh=length(max(abs(m2)-vec2(.034,.014),0.));c=mix(c,R[0],.75*ease(.034,.0,sh));
+      vec2 m2=m-vec2(.020,.018);float sh=length(max(abs(m2)-vec2(.034,.014),0.));c=mix(c,R[crop*3]*(1.-.45*dusk),.75*ease(.034,.0,sh));
       float dd=length(max(abs(m)-vec2(.032,.013),0.))-.011;c=mix(c,mix(bale,mix(bale,R[4],.55),ease(-.012,.026,m.y)),ease(px,-px,dd));}}
   else if(kind==4){
     float z=q.y*1.15+q.x*.5+.27*sin(q.x*4.6+sd)+.14*sin(q.y*6.-q.x*3.5+sd*2.);z*=1.9;float f=fract(z);int i=int(mod(floor(z)+12.,3.));
