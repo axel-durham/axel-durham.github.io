@@ -1,6 +1,5 @@
 ---
 title: Is the robot watching what it’s doing?
-short: Is the robot watching?
 description: The start of a project. I freeze a robot’s cameras partway through a job and see if it notices.
 date: 2026-12-24
 stage: growing

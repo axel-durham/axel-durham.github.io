@@ -4,15 +4,15 @@ export const THEMES = {
   day: {
     // Each color three ways: rich in the shade, itself, and pale in the light.
     ramps: [
-      ['#b04e35', '#cf7350', '#eab495'], // 0 coral
-      ['#cd8770', '#e4ab95', '#f5dccb'], // 1 pink
-      ['#c5852f', '#e0ae58', '#f4dea6'], // 2 yellow
-      ['#7f8a52', '#abb27c', '#dde0be'], // 3 sage
-      ['#b3a795', '#dcd2bf', '#f6efe1'], // 4 chalk
-      ['#c9ab76', '#ddc797', '#f1e6c8'], // 5 sand
-      ['#a9a56f', '#c5bf91', '#e4dcba'], // 6 straw
-      ['#57602f', '#7a7f45', '#aeb077'], // 7 olive
-      ['#7e3022', '#9d4432', '#cf7f62'], // 8 rust
+      ['#bd6647', '#ce7d5e', '#e3ab8c'], // 0 coral
+      ['#c27c5a', '#d59a79', '#ecc7ab'], // 1 clay
+      ['#d0a05a', '#e3bb7b', '#f2dcae'], // 2 yellow
+      ['#a39f6c', '#bfb98a', '#dcd7b4'], // 3 sage
+      ['#d9bf92', '#eed5a8', '#f7ead0'], // 4 cream
+      ['#c5ab80', '#d8c39b', '#ebddc0'], // 5 sand
+      ['#c0b184', '#d0c49b', '#e5dcbd'], // 6 straw
+      ['#b09a6c', '#c6b184', '#dfd0a9'], // 7 tan
+      ['#a9553a', '#c06a4c', '#dc9a7b'], // 8 deep coral
     ],
     // How often each crop is planted: [color, share].
     mix: [
@@ -20,11 +20,11 @@ export const THEMES = {
       [1, 0.16],
       [2, 0.25],
       [3, 0.07],
-      [4, 0.11],
+      [4, 0.16],
       [7, 0.05],
-      [8, 0.11],
+      [8, 0.06],
     ],
-    // Ground that sets off each crop: the color, then how light, so 3.85 is a light sage.
+    // Ground that sets off each crop: the color, then how light, so 3.85 is a light 3.
     ground: {
       0: [5.85, 4.75, 6.92, 3.9],
       1: [5.4, 4.6, 6.9, 3.8],
@@ -40,28 +40,28 @@ export const THEMES = {
     stage: { idea: 3, growing: 2, done: 0 },
     feature: 8, // the field with the house in the patch figure
     gap: '#fdfbf6',
-    water: '#3b83a6',
-    shallows: '#93c4cf',
-    bank: '#6d7f48',
+    water: '#5b9fb6',
+    shallows: '#a9cdd0',
+    bank: '#a3a06e',
     road: '#fbf1da',
     bale: '#fffaf0',
     roofs: ['#fbf3e4', '#d6805f', '#a5b0b4'],
     blade: '#fffdf6',
     bladeShade: '#e9dcc6',
-    shadow: 'rgba(104,28,18,.72)',
+    shadow: 'rgba(120,50,30,.55)',
   },
   night: {
     // Each color three ways: rich in the shade, itself, and pale in the light.
     ramps: [
-      ['#a87434', '#d8a759', '#f3daa0'], // 0 gold
-      ['#2f5860', '#55807f', '#a4c0ad'], // 1 teal
-      ['#8aa495', '#bccbab', '#efebc8'], // 2 dawn
-      ['#19394a', '#2a5160', '#578085'], // 3 deep green
-      ['#1c3862', '#2f5380', '#6e90ac'], // 4 blue
-      ['#161f47', '#202c59', '#3b517d'], // 5 indigo
-      ['#111839', '#19234a', '#283c67'], // 6 navy
-      ['#41698a', '#6a90a8', '#b4cace'], // 7 pale blue
-      ['#8f5f2b', '#b98340', '#e0b877'], // 8 amber
+      ['#8f6b3e', '#b6945c', '#cbbc94'], // 0 gold
+      ['#2e5461', '#4d747a', '#8ca89f'], // 1 teal
+      ['#77918c', '#9fb09d', '#c8cab4'], // 2 dawn
+      ['#1d3c50', '#2a4f61', '#4e747f'], // 3 deep green
+      ['#1f3b63', '#2e507b', '#61819e'], // 4 blue
+      ['#1a274d', '#22315c', '#384f78'], // 5 indigo
+      ['#162142', '#1d2a50', '#293e67'], // 6 navy
+      ['#3d6283', '#5e819b', '#99b0b9'], // 7 pale blue
+      ['#7b5a37', '#9d7748', '#bca174'], // 8 amber
     ],
     // How often each crop is planted: [color, share].
     mix: [
@@ -73,7 +73,7 @@ export const THEMES = {
       [7, 0.12],
       [8, 0.04],
     ],
-    // Ground that sets off each crop: the color, then how light, so 3.85 is a light sage.
+    // Ground that sets off each crop: the color, then how light, so 3.85 is a light 3.
     ground: {
       0: [5.4, 6.3, 3.3, 4.12],
       1: [6.2, 5.3, 6.6, 5.6],
@@ -88,8 +88,8 @@ export const THEMES = {
     hills: [4, 1, 4],
     stage: { idea: 4, growing: 1, done: 0 },
     feature: 3, // the field with the house in the patch figure
-    gap: '#0b0f2a',
-    water: '#e2ad5c',
+    gap: '#181a39',
+    water: '#d9b478',
     shallows: '#fbe6b0',
     bank: '#3b7478',
     road: '#a9c2bb',

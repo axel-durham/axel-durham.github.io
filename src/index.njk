@@ -1,32 +1,29 @@
 ---
 layout: base.njk
-scripts: [home.js, discs.js]
+scripts: [home.js]
 ---
-{% from 'macros.njk' import row %}
 {% set notes = collections.notes %}
-<section class="top">
-  <div class="hero">
-  <canvas class="map" role="img" aria-label="West Texas from the air: round irrigated fields, wind turbines, cotton bales, and a river"></canvas>
-  {% for note in notes %}{% if loop.index <= 3 %}
-  <a class="mark mark-{{ loop.index }}" href="{{ note.url }}" data-field="{{ note.page | field(note.data.field) }}" data-stage="{{ note.data.stage }}"><span>{{ note.data.short or note.data.title }}</span></a>
-  {% endif %}{% endfor %}
-  </div>
-  <div class="intro">
-    <h1>{{ site.author }}</h1>
-    <p>I am a machine learning engineer in San Francisco. My research interests are in multimodal models. I work on satellite imagery at Planet Labs, and hold an M.S. in computer science and a B.S. in mechanical engineering from the University of Texas at Austin.</p>
-    <p>These are my working notes. The view is West Texas from a window seat.</p>
-    <div class="replant" hidden>
-      <button type="button" class="btn">Replant everything</button>
-      <span>Or click one field at a time. Towns are rare.</span>
+{% set shown = notes.slice(0, 6) %}
+<section class="land">
+  <div class="ground" style="--posts: {{ shown.length }}">
+    <canvas class="map" role="img" aria-label="West Texas from the air: a river running past round irrigated fields, wind turbines and cotton bales"></canvas>
+    <div class="intro">
+      <h1>{{ site.author }}</h1>
+      <p>I am a machine learning engineer in San Francisco. My research interests are in multimodal models. I work on satellite imagery at Planet Labs, and hold an M.S. in computer science and a B.S. in mechanical engineering from the University of Texas at Austin.</p>
+      <p>These are my working notes. The view is West Texas from a window seat.</p>
+      <p class="replant" hidden><button type="button">Replant everything</button>, or click one field at a time.</p>
+    </div>
+    <div class="posts">
+      {% for note in shown %}
+      <a class="post" style="--n: {{ loop.index0 }}" href="{{ note.url }}" data-field="{{ note.page | field(note.data.field) }}" data-stage="{{ note.data.stage }}">
+        <b>{{ note.data.title }}</b>
+        <span>{{ note.data.description }}</span>
+        <small>{{ note.data.stage | stage }}{% if note.data.draft %}, draft{% endif %}</small>
+      </a>
+      {% else %}
+      <p class="plain">Nothing planted yet. The first note is on its way.</p>
+      {% endfor %}
     </div>
   </div>
 </section>
-
-<section class="notes" id="notes">
-{% if notes.length %}
-  <div class="rows">{% for note in notes %}{% if loop.index <= 6 %}{{ row(note) }}{% endif %}{% endfor %}</div>
-  {% if notes.length > 6 %}<p><a href="/notes/">All {{ notes.length }} notes</a></p>{% endif %}
-{% else %}
-  <p class="plain">Nothing planted yet. The first note is on its way.</p>
-{% endif %}
-</section>
+{% if notes.length > shown.length %}<p class="more"><a href="/notes/">All {{ notes.length }} notes</a></p>{% endif %}

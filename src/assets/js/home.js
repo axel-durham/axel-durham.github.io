@@ -1,47 +1,29 @@
-// The map on the home page. The grid and where each note sits come from CSS
-// (--cols, --rows on .hero, --col, --row on .mark), so the breakpoints live in one place.
-import { TAU, anyKind, chance, fieldKind, paint as paintLand, plant, theme, turbines } from './land.js';
+// The land on the home page: a river down the page, with fields along its banks and open ground for the text.
+// The layout comes from CSS (--cols, --mid and --sway on .land, --field on each post), so the breakpoints live in one place.
+import { TAU, anyKind, chance, fieldKind, paint as paintLand, plant, riverAt, theme, turbines } from './land.js';
 import { isNight } from './theme.js';
 
 const SWEEP = 1100; // ms for one sprinkler arm to go round
 const FRAME = 30; // ms between turbine frames
 
-// The first view is composed, by number of columns. Everything after a replant is luck.
-const FIRST = {
-  18: {
-    '2,0': 'wind',
-    '5,0': 'strips',
-    '15,1': 'cotton',
-    '17,3': 'wind',
-    '7,3': 'cotton',
-    '12,2': 'wind',
-  },
-  14: {
-    '2,0': 'wind',
-    '4,0': 'strips',
-    '12,1': 'cotton',
-    '13,3': 'wind',
-    '6,3': 'cotton',
-    '9,2': 'wind',
-  },
-  12: {
-    '2,0': 'wind',
-    '3,0': 'strips',
-    '10,1': 'cotton',
-    '11,3': 'wind',
-    '5,3': 'cotton',
-    '7,2': 'wind',
-  },
-  9: { '2,0': 'wind', '3,0': 'strips', '8,3': 'wind', '8,1': 'cotton', '4,3': 'cotton' },
-  6: { '0,0': 'wind', '5,1': 'cotton', '4,2': 'wind' },
-  3: { '0,0': 'wind', '2,2': 'cotton' },
-};
+// On wide screens the first eight rows are composed by hand: which tiles have fields, with a few chosen kinds.
+// Columns count from the river's middle. Further down, and on small screens, scatter() decides.
+const COMPOSED = [
+  { 1: '', 2: '', 3: 'wind' },
+  { 0: '', 1: '', 2: '', 4: 'four' },
+  { 0: '', 1: 'strips' },
+  { '-1': '', 0: '' },
+  { '-2': 'cotton', '-1': '', 0: 'strips' },
+  { '-1': '', 0: '' },
+  { '-2': '', '-1': '', 0: 'four', 2: 'wind' },
+  { '-1': 'strips', 0: '', 1: '' },
+];
 
-const hero = document.querySelector('.hero');
-const map = hero.querySelector('.map');
+const land = document.querySelector('.land');
+const map = land.querySelector('.map');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const replants = {}; // what luck gave each cell that has been replanted: { seed, roll }
-let grid = {};
+let grid = { cells: {}, notes: {} };
 let fields = {}; // what grows in each cell, by day and by night
 let scene = null; // the finished ground, without turbines
 let before = null; // what was on screen when a sweep started
@@ -49,45 +31,73 @@ let farms = []; // cells with turbines, redrawn every frame
 let sweeps = [];
 let onScreen = true;
 
-const cssNumber = (el, name) => parseInt(getComputedStyle(el).getPropertyValue(name), 10);
+const cssNumber = (el, name) => parseFloat(getComputedStyle(el).getPropertyValue(name));
+
+// Which tiles have a field: all those the river touches, some beside them.
+const luckOf = (i, j, k) => Math.abs(Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453) % 1;
+function scatter(river, i, j) {
+  const away = Math.abs(i + 0.5 - riverAt(river, j + 0.5));
+  if (away > 2.4 || (away > 1.1 && luckOf(i, j, 1) > 0.4)) return;
+  const p = luckOf(i, j, 2);
+  return p < 0.06 ? 'wind' : p < 0.13 ? 'cotton' : '';
+}
 
 function measure() {
-  const cols = cssNumber(hero, '--cols'),
-    rows = cssNumber(hero, '--rows');
+  const cols = cssNumber(land, '--cols'),
+    box = map.getBoundingClientRect(),
+    size = box.width / cols,
+    rows = Math.ceil(box.height / size - 0.01),
+    river = { mid: cssNumber(land, '--mid'), sway: cssNumber(land, '--sway') };
+  // Each post's field sits beside its text.
   const notes = {};
-  for (const mark of hero.querySelectorAll('.mark')) {
-    if (getComputedStyle(mark).display === 'none') continue;
-    notes[cssNumber(mark, '--col') + ',' + cssNumber(mark, '--row')] = mark.dataset;
+  for (const post of land.querySelectorAll('.post')) {
+    const row = Math.max(0, Math.round((post.getBoundingClientRect().top - box.top) / size));
+    notes[cssNumber(post, '--field') + ',' + row] = post;
   }
-  grid = { cols, rows, notes, size: hero.clientWidth / cols };
+  // Nothing grows under words.
+  const words = [...document.querySelectorAll('.intro > *, .post, .bar nav')].map((el) => el.getBoundingClientRect());
+  const covered = (i, j) => {
+    const x = box.left + i * size,
+      y = box.top + j * size;
+    return words.some((w) => w.left < x + size && w.right > x && w.top < y + size && w.bottom > y);
+  };
+  const cells = {};
+  for (let j = 0; j < rows; j++)
+    for (let i = 0; i < cols; i++) {
+      const id = i + ',' + j;
+      if (notes[id]) cells[id] = '';
+      else if (!covered(i, j)) {
+        const kind = cols >= 12 && j < COMPOSED.length ? COMPOSED[j][i - Math.floor(river.mid)] : scatter(river, i, j);
+        if (kind !== undefined) cells[id] = kind;
+      }
+    }
+  grid = { cols, rows, size, river, notes, cells };
 }
 
 function sow(name, id) {
   const [i, j] = id.split(',').map(Number),
     luck = replants[id],
     seed = luck?.seed ?? i * 311 + j * 977 + 131,
-    note = grid.notes[id],
+    note = grid.notes[id]?.dataset,
     T = theme(name === 'night');
   if (note) return plant(fields[name], T, { i, j, kind: 'pivot', seed: +note.field, crop: T.stage[note.stage] });
-  const kind = luck ? anyKind(luck.roll) : FIRST[grid.cols]?.[id] || fieldKind(chance(seed));
+  const kind = luck ? anyKind(luck.roll) : grid.cells[id] || fieldKind(chance(seed));
   return plant(fields[name], T, { i, j, kind, seed });
 }
 
 // Notes and placed tiles go in first, then everything else picks colors around them.
 function sowAll() {
-  const { cols, rows, notes } = grid,
-    inside = (id) => id.split(',').every((v, k) => +v < [cols, rows][k]);
-  const placed = [...Object.keys(notes), ...Object.keys(FIRST[cols] ?? {})].filter(inside);
-  const order = new Set([...placed, ...everyCell().map(([i, j]) => i + ',' + j)]);
+  const ids = Object.keys(grid.cells),
+    placed = (id) => id in grid.notes || grid.cells[id] !== '';
   for (const name of ['day', 'night']) {
     fields[name] = new Map();
-    for (const id of order) sow(name, id);
+    for (const id of [...ids.filter(placed), ...ids.filter((id) => !placed(id))]) sow(name, id);
   }
 }
 
 // Paints the ground, or only the given cells when the rest hasn't changed.
 function groundwork(cells) {
-  const { cols, rows, size } = grid,
+  const { cols, rows, size, river } = grid,
     night = isNight(),
     plots = fields[night ? 'night' : 'day'];
   const density = Math.min(2, devicePixelRatio || 1, Math.sqrt(12e6 / (cols * size * rows * size)));
@@ -99,7 +109,7 @@ function groundwork(cells) {
   }
   const g = scene.getContext('2d'),
     c = scene.width / cols,
-    land = { T: theme(night), plots, cols, rows, river: true };
+    land = { T: theme(night), plots, cols, rows, river };
   if (cells)
     for (const [i, j] of cells) {
       const x = Math.floor(i * c),
@@ -174,8 +184,7 @@ function sweep(cells) {
   paint(start);
 }
 
-const everyCell = () =>
-  Array.from({ length: grid.cols * grid.rows }, (_, k) => [k % grid.cols, Math.floor(k / grid.cols)]);
+const everyCell = () => Object.keys(grid.cells).map((id) => id.split(',').map(Number));
 
 function replant(cells) {
   for (const [i, j] of cells) replants[i + ',' + j] = { seed: Math.floor(Math.random() * 1e6), roll: Math.random() };
@@ -194,32 +203,35 @@ function tick(t) {
   paint(t, !sweeping);
 }
 
-let width = 0,
-  shape = '';
+let shape = '';
 new ResizeObserver(() => {
-  if (hero.clientWidth === width) return;
-  width = hero.clientWidth;
+  const { width, height } = map.getBoundingClientRect();
+  if (width + 'x' + height === shape) return;
+  shape = width + 'x' + height;
   sweeps = [];
   measure();
-  if (grid.cols + ',' + grid.rows !== shape) sowAll();
-  shape = grid.cols + ',' + grid.rows;
+  sowAll();
+  scene = null;
   groundwork();
   paint(performance.now());
-}).observe(hero);
+}).observe(map);
 new IntersectionObserver(([entry]) => {
   onScreen = entry.isIntersecting;
 }).observe(map);
 requestAnimationFrame(tick);
 
+const under = (e) => {
+  const box = map.getBoundingClientRect();
+  return Math.floor((e.clientX - box.left) / grid.size) + ',' + Math.floor((e.clientY - box.top) / grid.size);
+};
+map.addEventListener('pointermove', (e) => {
+  map.style.cursor = under(e) in grid.cells ? 'pointer' : '';
+});
+// A post's field opens the post. Any other field is replanted.
 map.addEventListener('click', (e) => {
-  const box = map.getBoundingClientRect(),
-    { cols, rows } = grid;
-  replant([
-    [
-      Math.min(cols - 1, Math.floor(((e.clientX - box.left) / box.width) * cols)),
-      Math.min(rows - 1, Math.floor(((e.clientY - box.top) / box.height) * rows)),
-    ],
-  ]);
+  const id = under(e);
+  if (grid.notes[id]) grid.notes[id].click();
+  else if (id in grid.cells) replant([id.split(',').map(Number)]);
 });
 const controls = document.querySelector('.replant');
 controls.hidden = false;

@@ -140,15 +140,18 @@ function ready() {
   return true;
 }
 
+// Where the river is, in tiles from the left, `y` tiles down. `mid` is its middle and `sway` how far it wanders.
+export const riverAt = ({ mid, sway }, y) => mid + sway * (Math.sin(y * 0.8 + 0.7) * 0.72 + Math.sin(y * 2.1) * 0.16);
+
 // Draws part of a map into the 2D context `g`. `view` is [x, y, width, height] in tiles, `box` the same in pixels.
-export function paint(g, { T, plots, cols, rows, view = [0, 0, cols, rows], box, river = false }) {
+export function paint(g, { T, plots, cols, rows, view = [0, 0, cols, rows], box, river }) {
   const [x, y, w, h] = box.map(Math.round);
   if (!ready()) {
     flat(g, { T, plots, cols, view, box: [x, y, w, h], river });
     return;
   }
   const list = [...plots.values()],
-    index = new Float32Array(cols * rows * 4),
+    index = new Float32Array(cols * rows * 4).fill(-1), // tiles with nothing on them stay the color of the page
     data = new Float32Array(list.length * 16);
   list.forEach((p, n) => {
     if (p.i < cols && p.j < rows) index[(p.j * cols + p.i) * 4] = n;
@@ -177,6 +180,8 @@ export function paint(g, { T, plots, cols, rows, view = [0, 0, cols, rows], box,
   gl.uniform1f(at('px'), 1 / tile);
   gl.uniform1f(at('dusk'), T.lights ? 1 : 0);
   gl.uniform1f(at('river'), river ? 1 : 0);
+  gl.uniform1f(at('mid'), river?.mid ?? 0);
+  gl.uniform1f(at('sway'), river?.sway ?? 0);
   gl.uniform1f(at('fine'), (window.devicePixelRatio || 1) < 1.5 ? 1 : 0);
   gl.uniform3fv(at('R'), T.ramps.flat().flatMap(rgb));
   const colors = {
@@ -366,14 +371,10 @@ function flat(g, { T, plots, cols, view, box, river }) {
       [T.bank, 0.17],
       [T.water, 0.11],
     ]) {
-      const bend = cols / 9;
       g.strokeStyle = color;
       g.lineWidth = width;
       g.beginPath();
-      for (let x = -0.5; x <= cols + 0.5; x += 0.05) {
-        const t = x / cols - 0.02;
-        g.lineTo(x, 1.68 - t * 1.52 + Math.sin(t * 21 * bend) * 0.17 + Math.sin(t * 47 * bend + 1) * 0.09);
-      }
+      for (let y = view[1] - 0.5; y <= view[1] + view[3] + 0.5; y += 0.05) g.lineTo(riverAt(river, y), y);
       g.stroke();
     }
   g.restore();

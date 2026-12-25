@@ -1,6 +1,5 @@
 ---
 title: When a model says it’s double-checking, is it?
-short: Is it double-checking?
 description: I swapped the picture halfway through its thinking to find out.
 date: 2026-12-23
 stage: done

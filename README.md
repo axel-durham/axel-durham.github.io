@@ -22,7 +22,6 @@ Write here.
 | --- | --- |
 | `stage` | `idea`, `growing` or `done`. Sets the color of the field. |
 | `draft` | `true` keeps the note off the live site. Delete the line to publish. |
-| `short` | Optional. A shorter title for the label on the map. |
 | `field` | Optional number. Picks which field the note grows. Without it, the file name decides. |
 | `elsewhere` | Optional. Links at the end, such as `LessWrong: https://...` on an indented line below. |
 | `canonical` | Optional. Set it only if the original lives on another site. |
@@ -69,8 +68,8 @@ npm run build   # exactly what gets deployed, in _site/
 | --- | --- |
 | `src/_data/site.js` | Name, links, stages |
 | `src/index.njk` | Home page |
-| `src/assets/site.css` | Page colors and layout, including how many tiles fit at each width and where notes sit on the map |
+| `src/assets/site.css` | Page colors and layout, including how many tiles fit at each width, where the river runs and where notes sit beside it |
 | `src/assets/js/palettes.js` | Map colors, measured from images of O'Keeffe's *Untitled (Red and Yellow Cliffs)* and *Light Coming on the Plains No. II* |
 | `src/assets/js/land.js` | Plants and draws the tiles. `anyKind()` sets how often each one turns up |
 | `src/assets/js/shader.js` | The paint itself, one WebGL shader |
-| `src/assets/js/home.js` | The map: replanting, turbines, day to night |
+| `src/assets/js/home.js` | The home page: which tiles have fields, replanting, turbines, day to night |

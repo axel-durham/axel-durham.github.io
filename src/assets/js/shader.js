@@ -4,7 +4,7 @@
 export const FRAGMENT = `#version 300 es
 precision highp float; precision highp int;
 in vec2 uv; out vec4 o;
-uniform vec2 size, origin, span; uniform float px, dusk, river, fine;
+uniform vec2 size, origin, span; uniform float px, dusk, river, mid, sway, fine;
 uniform highp sampler2D idx, dat;
 uniform vec3 R[27]; // nine colors, each as three: rich, body, pale
 uniform vec3 gap, water, wlight, bank, road, bale, roofA, roofB, roofC;
@@ -33,7 +33,7 @@ vec3 field(vec2 q,float r0,int k,float turn,vec3 bg,vec2 p){
   col=mix(col,bale,ease(lw+px*.6,lw-px*.6,ac)*step(0.,al));return mix(col,bale,ease(.0085+px*.6,.0085-px*.6,r));
 }
 vec3 land(vec2 p){
-  p=clamp(p,vec2(.001),size-.001);int k=int(texelFetch(idx,ivec2(p),0).r+.5);vec4 A=D(k,0);vec2 s=(p-A.xy)/A.z,q=s-.5;int kind=int(A.w+.5);float sd=D(k,3).x;
+  p=clamp(p,vec2(.001),size-.001);float at=texelFetch(idx,ivec2(p),0).r;if(at<0.)return gap;int k=int(at+.5);vec4 A=D(k,0);vec2 s=(p-A.xy)/A.z,q=s-.5;int kind=int(A.w+.5);float sd=D(k,3).x;
   vec3 g=plot(p,k),c=g;vec4 K=D(k,2);
   if(kind==0)c=field(q,.462,k,0.,g,p);
   else if(kind==1){vec2 e=step(0.,q);c=field(q-(e-.5)*.5,.222,k,e.x+e.y*2.,g,p);}
@@ -64,10 +64,11 @@ vec3 land(vec2 p){
   vec2 ge=min(s,1.-s)*A.z;c=mix(c,gap,ease(.0125+px*.5,.0125-px*.5,min(ge.x,ge.y)));  // a clean gap between plots
   return c;
 }
-float Y(float x){float t=x/size.x-.02,b=size.x/9.;return 1.68-t*1.52+sin(t*21.*b)*.17+sin(t*47.*b+1.)*.09;}
+// The river runs down the map. riverAt() in land.js is the same curve.
+float Y(float x){return mid+sway*(sin(x*.8+.7)*.72+sin(x*2.1)*.16);}
 vec3 paint(vec2 p){
   vec3 c=land(p);
-  if(river>.5){
+  if(river>.5){p=p.yx;
     float y=Y(p.x),s=(Y(p.x+.01)-Y(p.x-.01))/.02,d=(p.y-y)/sqrt(1.+s*s);
     float w=.030+.075*ease(.12,.92,n(vec2(p.x*.95,5.)))+.007*sin(p.x*13.)+.004*sin(p.x*29.+1.);          // swells and tapers, drawn by hand
     float w2=w+.004*sin(p.x*17.+2.),ad=d<0.?-d-w:d-w2;

@@ -1,6 +1,5 @@
 ---
 title: What does a vision language model look at?
-short: What does a VLM look at?
 description: A picture goes in as a grid of little squares. How much fits through?
 date: 2026-12-20
 stage: growing

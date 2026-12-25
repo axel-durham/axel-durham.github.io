@@ -26,12 +26,9 @@
   color-scheme: light;
   --bg: #fdfbf6;
   --ink: #37401f;
-  --btn: #5a6b3b;
-  --btn-ink: #ffffff;
-  --stage: #9d4432;
-  --band: #ece8d2;
-  --foot: #5a6b3b;
-  --mark: #fdfbf6;
+  --stage: #9a4a30;
+  --band: #f3ead6;
+  --foot: #f3ead6;
   --code: #2b3218;
   --edge: max(4vw, 16px);
   --title: 'Cormorant Garamond', Garamond, 'Times New Roman', serif;
@@ -40,12 +37,9 @@
   color-scheme: dark;
   --bg: #181a39;
   --ink: #f3e8d0;
-  --btn: #d5a258;
-  --btn-ink: #1d1b32;
   --stage: #d6ad70;
   --band: #25344f;
   --foot: #0f1024;
-  --mark: #d5a258;
   --code: #141329;
 }
 
@@ -85,87 +79,60 @@ small { font-size: 16px; color: var(--stage); }
 .bar nav { display: flex; flex-wrap: wrap; gap: 0 28px; }
 .bar button { min-width: 44px; font: inherit; color: inherit; background: none; border: 0; text-decoration: underline; cursor: pointer; }
 .bar button:hover { color: var(--stage); }
-.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding: 40px var(--edge); background: var(--foot); color: #fff; }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding: 40px var(--edge); background: var(--foot); }
 .foot span { display: flex; flex-wrap: wrap; gap: 12px 28px; }
-.foot a:hover { color: #fff; text-decoration-thickness: 3px; }
+.foot a:hover { text-decoration-thickness: 3px; }
 
-/* The map. js/home.js reads the grid and the notes' places from here. */
-.top { position: relative; }
-.hero { --cols: 14; --rows: 6; position: relative; aspect-ratio: var(--cols) / var(--rows); overflow: hidden; background: var(--band); }
-.map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
-.mark {
-  position: absolute;
-  left: calc(100% * var(--col) / var(--cols));
-  top: calc(100% * var(--row) / var(--rows));
-  width: calc(100% / var(--cols));
-  aspect-ratio: 1;
-  border: 4px solid var(--mark);
-}
-.mark span { position: absolute; left: -4px; top: 100%; width: max-content; max-width: 190px; padding: 6px 10px 8px; background: var(--bg); color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.25; }
-.mark:hover span { text-decoration: underline; }
-.mark-1 { --col: 7; --row: 2; }
-.mark-2 { --col: 11; --row: 1; }
-.mark-3 { --col: 9; --row: 3; }
-.intro {
-  position: absolute; left: 0; bottom: 0; width: calc(100% * 5 / 14); min-height: calc(100% * 4 / 6);
-  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 16px;
-  padding: 24px var(--edge) 28px; background: var(--bg); font-size: 17px; line-height: 1.45;
-}
+/* Home: a river down the page, fields on its banks, and text on the open ground beside them.
+   Everything is placed in tiles. js/home.js reads --cols, --mid and --sway from .land and --field from each post. */
+.bar:has(+ main .land) { position: absolute; z-index: 1; top: 0; right: 0; }
+.land { --cols: 12; --mid: 6.1; --sway: 1; --tile: calc(100cqw / var(--cols)); container-type: inline-size; }
+.ground { position: relative; height: calc((4 + 2 * var(--posts)) * var(--tile)); min-height: calc(100svh - 108px); } /* at least down to the footer */
+.map { position: absolute; inset: 0; width: 100%; height: 100%; }
 h1 { font-size: clamp(40px, 4.4vw, 60px); line-height: 1; letter-spacing: -0.01em; text-wrap: balance; }
-.intro h1 { font-size: clamp(54px, 5.2vw, 104px); font-weight: 500; letter-spacing: -0.02em; }
-.intro p { max-width: 54ch; text-wrap: pretty; }
-.replant { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; font-size: 16px; }
-.btn { min-height: 44px; padding: 0 20px; font: inherit; font-size: 18px; font-weight: 600; color: var(--btn-ink); background: var(--btn); border: 0; cursor: pointer; }
-.btn:hover { background: var(--stage); }
-/* Tiles stay near an eighth of the screen's height, so wider screens get more of them, not bigger ones. */
-@media (min-width: 1800px) {
-  .intro { justify-content: flex-start; gap: 20px; font-size: clamp(17px, 0.94vw, 24px); }
-  .intro h1 { font-size: 4.8vw; }
+.intro { position: absolute; left: var(--edge); top: calc(0.62 * var(--tile)); width: calc(4.7 * var(--tile) - var(--edge)); max-width: 620px; display: flex; flex-direction: column; gap: 14px; }
+.intro h1 { margin-bottom: 6px; font-size: clamp(54px, 5.33cqw, 120px); font-weight: 500; letter-spacing: -0.02em; }
+.intro p { text-wrap: pretty; }
+.replant { font-size: 16px; }
+.replant button { padding: 6px 0; margin: -6px 0; font: inherit; color: inherit; background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.replant button:hover { color: var(--stage); }
+.post { position: absolute; top: calc((3 + 2 * var(--n)) * var(--tile)); padding-top: 6px; display: flex; flex-direction: column; gap: 8px; line-height: 1.4; text-decoration: none; }
+.post b { font: 600 clamp(28px, 2cqw, 44px)/1.08 var(--title); text-wrap: balance; }
+.post span { text-wrap: pretty; }
+.post:hover b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.post:nth-child(odd) { --field: 7; left: calc(8.25 * var(--tile)); width: calc(3.2 * var(--tile)); max-width: 460px; }
+.post:nth-child(even) { --field: 4; right: calc(100% - 3.85 * var(--tile)); width: calc(3.85 * var(--tile) - var(--edge)); max-width: 420px; }
+.more { padding: 40px var(--edge); }
+/* Wider screens get more open ground, not bigger tiles. */
+@media (min-width: 2400px) {
+  .land { --cols: 16; --mid: 8.1; font-size: 21px; }
+  .intro { max-width: 760px; }
+  .post { max-width: 560px !important; }
+  .post:nth-child(odd) { --field: 9; left: calc(10.25 * var(--tile)); }
+  .post:nth-child(even) { --field: 6; right: calc(100% - 5.85 * var(--tile)); }
 }
-@media (min-width: 2800px) {
-  .hero { --cols: 18; }
-  .intro { width: calc(100% * 6 / 18); }
-  .intro h1 { font-size: 4vw; }
-  .mark-1 { --col: 8; }
-  .mark-2 { --col: 14; }
-  .mark-3 { --col: 11; }
-}
-@media (max-width: 1799px) {
-  .hero { --cols: 12; }
-  .intro { width: calc(100% * 5 / 12); }
-  .mark-1 { --col: 6; }
-  .mark-2 { --col: 9; }
-  .mark-3 { --col: 8; }
-}
-/* One more row, so the taller, narrower text stays below the river. */
-@media (max-width: 1399px) {
-  .hero { --rows: 7; }
-  .intro { min-height: calc(100% * 5 / 7); }
-}
-/* Too narrow to share the map: the text goes underneath, at whatever length it needs. */
+/* Not enough room for text on both banks: the river keeps to the right and everything reads down the left. */
 @media (max-width: 1199px) {
-  .hero { --cols: 9; --rows: 4; }
-  .mark-1 { --col: 5; --row: 1; }
-  .mark-2 { --col: 7; --row: 2; }
-  .mark-3 { display: none; }
-  .intro { position: static; width: auto; min-height: 0; }
+  .land { --cols: 8; --mid: 6.7; --sway: 0.8; }
+  .bar:has(+ main .land) { position: static; }
+  .ground { height: auto; min-height: calc(100svh - 160px); padding: 24px 0 calc(0.75 * var(--tile)) var(--edge); }
+  .intro, .post, .post:nth-child(n) { position: relative; inset: auto; width: calc(4.75 * var(--tile) - var(--edge)); max-width: none; }
+  .post:nth-child(n) { --field: 5; }
+  .posts { margin-top: 56px; display: flex; flex-direction: column; gap: 32px; }
+  .post { min-height: calc(1.4 * var(--tile)); }
 }
-@media (max-width: 999px) {
-  .hero { --cols: 6; --rows: 3; }
-  .mark-1 { --col: 1; --row: 1; }
-  .mark-2 { --col: 3; --row: 0; }
-}
-@media (max-width: 560px) {
-  .hero { --cols: 3; }
-  .mark-2 { display: none; }
-  .bar { column-gap: 16px; }
-  .bar nav { column-gap: 18px; }
+/* Phones: the introduction gets the full width, then the river runs down the left of the posts. */
+@media (max-width: 699px) {
+  .land { --cols: 5; --mid: 0.75; --sway: 0.5; }
+  .ground { min-height: 0; padding: 20px 0 0; display: grid; }
+  .map { position: static; grid-area: 2 / 1; height: 100%; min-height: 0; }
+  .intro { grid-area: 1 / 1; width: auto; margin: 0 var(--edge) 32px; }
+  .posts { grid-area: 2 / 1; margin: 0; padding: 12px var(--edge) 48px calc(2.2 * var(--tile)); pointer-events: none; }
+  .post:nth-child(n) { --field: 1; width: auto; min-height: calc(2 * var(--tile)); pointer-events: auto; }
 }
 
 /* Notes in lists: one size for all of them. Two notes share the width, and more fill in beside and below. */
 .disc { width: 100%; aspect-ratio: 1; }
-.notes { padding: 28px var(--edge) 64px; }
-.notes > p { margin-top: 32px; }
 .rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 32px clamp(32px, 5vw, 72px); }
 .row { display: grid; grid-template-columns: 84px minmax(0, 76ch); gap: 20px; align-items: start; text-decoration: none; line-height: 1.4; }
 .row b { display: block; font-size: 26px; line-height: 1.1; }
