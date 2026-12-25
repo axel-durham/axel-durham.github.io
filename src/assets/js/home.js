@@ -15,7 +15,6 @@ const FIRST = {
     '17,3': 'wind',
     '7,3': 'cotton',
     '12,2': 'wind',
-    '13,4': 'town',
   },
   14: {
     '2,0': 'wind',
@@ -24,7 +23,6 @@ const FIRST = {
     '13,3': 'wind',
     '6,3': 'cotton',
     '9,2': 'wind',
-    '11,4': 'town',
   },
   12: {
     '2,0': 'wind',
@@ -33,7 +31,6 @@ const FIRST = {
     '11,3': 'wind',
     '5,3': 'cotton',
     '7,2': 'wind',
-    '10,4': 'town',
   },
   9: { '2,0': 'wind', '3,0': 'strips', '8,3': 'wind', '8,1': 'cotton', '4,3': 'cotton' },
   6: { '0,0': 'wind', '5,1': 'cotton', '4,2': 'wind' },
@@ -43,7 +40,7 @@ const FIRST = {
 const hero = document.querySelector('.hero');
 const map = hero.querySelector('.map');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const replants = {}; // how many times each cell has been replanted
+const replants = {}; // what luck gave each cell that has been replanted: { seed, roll }
 let grid = {};
 let fields = {}; // what grows in each cell, by day and by night
 let scene = null; // the finished ground, without turbines
@@ -67,13 +64,12 @@ function measure() {
 
 function sow(name, id) {
   const [i, j] = id.split(',').map(Number),
-    again = replants[id] || 0,
-    seed = i * 311 + j * 977 + 131 + again * 7919,
+    luck = replants[id],
+    seed = luck?.seed ?? i * 311 + j * 977 + 131,
     note = grid.notes[id],
     T = theme(name === 'night');
   if (note) return plant(fields[name], T, { i, j, kind: 'pivot', seed: +note.field, crop: T.stage[note.stage] });
-  const p = chance(seed),
-    kind = again ? anyKind(p) : FIRST[grid.cols]?.[id] || fieldKind(p);
+  const kind = luck ? anyKind(luck.roll) : FIRST[grid.cols]?.[id] || fieldKind(chance(seed));
   return plant(fields[name], T, { i, j, kind, seed });
 }
 
@@ -182,7 +178,7 @@ const everyCell = () =>
   Array.from({ length: grid.cols * grid.rows }, (_, k) => [k % grid.cols, Math.floor(k / grid.cols)]);
 
 function replant(cells) {
-  for (const [i, j] of cells) replants[i + ',' + j] = (replants[i + ',' + j] || 0) + 1;
+  for (const [i, j] of cells) replants[i + ',' + j] = { seed: Math.floor(Math.random() * 1e6), roll: Math.random() };
   for (const name of ['day', 'night']) for (const [i, j] of cells) sow(name, i + ',' + j);
   sweep(cells);
 }

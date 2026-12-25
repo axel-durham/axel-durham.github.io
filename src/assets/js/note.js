@@ -30,7 +30,6 @@ const SIDE = {
   '0,7': 'wind',
   '1,8': 'cotton',
   '3,2': 'cotton',
-  '0,10': 'town',
 };
 let url;
 function drawSwath(T) {

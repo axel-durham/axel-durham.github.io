@@ -18,9 +18,10 @@ const warm = (seed) => {
   return r;
 };
 
-// What a tile turns into, out of a hundred: 7 cotton, 6 turbines, 1 town. The rest are fields.
+// What a tile turns into, out of a thousand: 50 cotton, 40 turbines, 3 towns. The rest are fields. A large screen shows
+// about 65 tiles, so that is a few of the first two each time, and a town about once in five replants.
 export const anyKind = (p) =>
-  p < 0.07 ? 'cotton' : p < 0.13 ? 'wind' : p < 0.14 ? 'town' : p < 0.8 ? 'pivot' : p < 0.88 ? 'four' : 'strips';
+  p < 0.05 ? 'cotton' : p < 0.09 ? 'wind' : p < 0.093 ? 'town' : p < 0.8 ? 'pivot' : p < 0.88 ? 'four' : 'strips';
 // The first view has only fields, apart from the tiles that are placed by hand.
 export const fieldKind = (p) => (p < 0.74 ? 'pivot' : p < 0.84 ? 'four' : 'strips');
 export const chance = (seed) => {
