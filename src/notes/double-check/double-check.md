@@ -5,7 +5,6 @@ description: I swapped the picture halfway through its thinking to find out.
 date: 2026-12-23
 stage: done
 field: 11
-draft: true
 ---
 
 Give a vision language model a picture and let it think out loud, and sooner or later it writes something like “let me look at the image again.” I wanted to know whether that sentence does anything. It could be going back to the picture. It could also be rereading its own notes and calling that a look.
